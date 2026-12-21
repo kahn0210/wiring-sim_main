@@ -1,408 +1,362 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>工業控制相關職類：配線模擬程式</title>
-  <style>
-    :root {
-      --bg-outer: #090e16;
-      --bg-card: #0e1622;
-      --bg-notice: #131c2b;
-      --border-card: #1d2c42;
-      --border-notice: #22334c;
-      --text-main: #f3f7fc;
-      --text-muted: #c7d4e5;
-      --accent-amber: #f5a623;
-      --badge-bg: #114c3a;
-      --badge-border: #1b6e54;
-      --badge-text: #8ce3c1;
-      --btn-start: #10a368;
-      --btn-end: #0a7d50;
-      --btn-hover-start: #15b876;
-      --btn-hover-end: #0d915d;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-      background: radial-gradient(circle at top, #101b2c 0%, var(--bg-outer) 68%);
-      color: var(--text-main);
-      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, -apple-system, sans-serif;
-    }
-
-    .page-wrap {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    /* 首頁卡片（維持原樣式） */
-    .card {
-      width: 100%;
-      max-width: 780px;
-      background: linear-gradient(180deg, #101927 0%, var(--bg-card) 100%);
-      border: 1px solid var(--border-card);
-      border-radius: 22px;
-      padding: 40px 36px 30px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      text-align: center;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 340px;
-      max-width: 100%;
-      padding: 16px 36px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #145944 0%, var(--badge-bg) 100%);
-      border: 1px solid var(--badge-border);
-      color: var(--badge-text);
-      font-size: clamp(22px, 3.2vw, 32px);
-      font-weight: 700;
-      letter-spacing: 2px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-
-    .title {
-      margin: 28px 0 26px;
-      font-size: clamp(20px, 2.8vw, 28px);
-      font-weight: 700;
-      letter-spacing: 0.5px;
-      color: var(--text-main);
-    }
-
-    .notice-box {
-      text-align: left;
-      background: var(--bg-notice);
-      border: 1px solid var(--border-notice);
-      border-radius: 16px;
-      padding: 24px 28px;
-      margin: 0 auto 32px;
-      max-width: 660px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
-    }
-
-    .notice-heading {
-      color: var(--accent-amber);
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0 0 14px;
-      letter-spacing: 1px;
-    }
-
-    .notice-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      gap: 10px;
-      color: var(--text-muted);
-      font-size: 16px;
-      line-height: 1.65;
-    }
-
-    .btn-group {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-      max-width: 660px;
-      margin: 0 auto 26px;
-    }
-
-    .question-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 15px 20px;
-      border-radius: 12px;
-      border: 1px solid rgba(110, 231, 183, 0.25);
-      background: linear-gradient(180deg, var(--btn-start) 0%, var(--btn-end) 100%);
-      color: #ffffff;
-      font-size: 19px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      cursor: pointer;
-      box-shadow: 0 10px 24px rgba(10, 125, 80, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .question-btn:hover {
-      background: linear-gradient(180deg, var(--btn-hover-start) 0%, var(--btn-hover-end) 100%);
-      transform: translateY(-1px);
-      box-shadow: 0 14px 28px rgba(16, 163, 104, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    }
-
-    .question-btn:active {
-      transform: translateY(1px);
-    }
-
-    .clock {
-      color: var(--text-muted);
-      font-size: 16px;
-      letter-spacing: 0.6px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* 同視窗作答模式 */
-    .sim-shell {
-      display: none;
-      width: 100%;
-      max-width: 1440px;
-      height: calc(100vh - 40px);
-      min-height: 620px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: 18px;
-      overflow: hidden;
-      flex-direction: column;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-
-    .sim-shell.active {
-      display: flex;
-    }
-
-    .card.hidden {
-      display: none;
-    }
-
-    .sim-topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 18px;
-      background: #0b121c;
-      border-bottom: 1px solid var(--border-card);
-    }
-
-    .sim-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      padding: 8px 16px;
-      border-radius: 10px;
-      border: 1px solid #263954;
-      background: #131e2e;
-      color: var(--text-muted);
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(180deg, var(--btn-start) 0%, var(--btn-end) 100%);
-      border-color: rgba(110, 231, 183, 0.35);
-      color: #ffffff;
-    }
-
-    .sim-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .ghost-link,
-    .back-btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid #2b4160;
-      background: transparent;
-      color: var(--text-main);
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .ghost-link:hover,
-    .back-btn:hover {
-      background: #182538;
-    }
-
-    .iframe-wrap {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      background: #090e16;
-    }
-
-    .iframe-wrap iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
-    }
-
-    .fallback-tip {
-      display: none;
-      position: absolute;
-      inset: 0;
-      background: rgba(9, 14, 22, 0.92);
-      color: var(--text-muted);
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 12px;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .fallback-tip.show {
-      display: flex;
-    }
-
-    @media (max-width: 640px) {
-      .card {
-        padding: 28px 20px 24px;
-      }
-      .badge {
-        min-width: 0;
-        width: 100%;
-        padding: 14px 20px;
-      }
-      .btn-group {
-        grid-template-columns: 1fr;
-      }
-      .sim-shell {
-        height: calc(100vh - 24px);
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>工業配線實習模擬整合入口</title>
+    <!-- 載入 Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Noto Sans TC 字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <!-- 自訂 Tailwind 設定與全域樣式 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        slateDeep: '#0b1120',
+                        slateCard: '#111827',
+                    },
+                    boxShadow: {
+                        'glow-amber': '0 0 20px -5px rgba(245, 158, 11, 0.35)',
+                        'glow-indigo': '0 0 20px -5px rgba(99, 102, 241, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 首頁深藍黑背景 */
+        .tech-grid-bg {
+            background-color: #0a0f18;
+        }
+        /* 翡翠綠題目按鈕發光效果 */
+        .btn-emerald-glow {
+            background: linear-gradient(180deg, #0f8a59 0%, #0a7248 100%);
+            border: 1px solid #22c55e;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.25), 0 0 12px rgba(34, 197, 94, 0.15);
+        }
+        .btn-emerald-glow:hover {
+            background: linear-gradient(180deg, #13a068 0%, #0c8554 100%);
+            border-color: #4ade80;
+            box-shadow: 0 6px 26px rgba(16, 185, 129, 0.4), 0 0 16px rgba(74, 222, 128, 0.25);
+            transform: translateY(-2px);
+        }
+        /* 平滑捲動條樣式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        /* 進場淡入動畫 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
 </head>
-<body>
-  <main class="page-wrap">
-    <!-- 首頁卡片 -->
-    <section class="card" id="homeCard" aria-label="配線模擬程式首頁">
-      <div class="badge">工業控制相關職類</div>
-      <h1 class="title">歡迎使用工業控制相關職類：配線模擬程式</h1>
+<body class="tech-grid-bg text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
 
-      <div class="notice-box">
-        <h2 class="notice-heading">注意：</h2>
-        <ul class="notice-list">
-          <li>1. 本模擬程式不得作商業用途。</li>
-          <li>2. 本模擬程式為一般配線練習資料。</li>
-          <li>3. 只提供給學員課後練習使用。</li>
-          <li>4. 了解相關注意，點選題目後即可於同視窗進入配線模擬程式。</li>
-        </ul>
-      </div>
+    <!-- ==========================================
+         檢視區 1：首頁／說明卡片檢視區
+    =========================================== -->
+    <main id="homeView" class="flex-1 flex items-center justify-center p-4 sm:p-6 md:p-8 w-full animate-fade-in">
+        <!-- 置中大圓角卡片 -->
+        <div class="w-full max-w-[900px] bg-[#0d1522] border border-[#1e293b] rounded-3xl shadow-2xl px-6 py-8 sm:px-12 sm:py-10 md:px-16 md:py-12 flex flex-col items-center text-center">
 
-      <div class="btn-group" role="group" aria-label="題目選擇">
-        <button class="question-btn" type="button" data-q="0">第一題</button>
-        <button class="question-btn" type="button" data-q="1">第二題</button>
-        <button class="question-btn" type="button" data-q="2">第三題</button>
-      </div>
+            <!-- 1. 上方膠囊標籤（Pill Badge） -->
+            <div class="inline-flex items-center justify-center px-8 py-3 sm:px-10 sm:py-3.5 rounded-full bg-[#0a4932] border border-[#106b49] shadow-lg mb-7">
+                <span class="text-2xl sm:text-3xl md:text-4xl font-bold tracking-wider text-[#7ce0a3]">
+                    工業控制相關職類
+                </span>
+            </div>
 
-      <div class="clock" id="clock">載入時間中...</div>
+            <!-- 2. 主標題 -->
+            <h1 class="text-xl sm:text-2xl md:text-[28px] font-bold tracking-wide text-white mb-7 leading-snug">
+                歡迎使用工業控制相關職類：配線模擬程式
+            </h1>
+
+            <!-- 3. 注意事項區塊（Notice Box） -->
+            <section aria-label="注意事項" class="w-full bg-[#111a28] border border-[#243347] rounded-2xl p-6 sm:p-7 md:p-8 text-left mb-8">
+                <h2 class="text-base sm:text-lg font-bold text-[#f59e0b] mb-4">
+                    注意：
+                </h2>
+                <ol class="list-decimal list-inside space-y-3 text-sm sm:text-base text-[#e2e8f0] leading-relaxed">
+                    <li>本模擬程式不得作商業用途。</li>
+                    <li>本模擬程式為一般配線練習資料。</li>
+                    <li>只提供給學員課後練習使用。</li>
+                    <li>了解相關注意，點選題目後即可於同視窗進入配線模擬程式。</li>
+                </ol>
+            </section>
+
+            <!-- 4. 三個翡翠綠題目入口按鈕（橫向等寬並排） -->
+            <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7">
+                <button type="button" onclick="openSimulation(1)"
+                    class="btn-emerald-glow w-full py-3.5 sm:py-4 px-6 rounded-xl text-lg sm:text-xl font-bold text-white tracking-wider transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400/60 cursor-pointer active:scale-[0.98]">
+                    第一題
+                </button>
+                <button type="button" onclick="openSimulation(2)"
+                    class="btn-emerald-glow w-full py-3.5 sm:py-4 px-6 rounded-xl text-lg sm:text-xl font-bold text-white tracking-wider transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400/60 cursor-pointer active:scale-[0.98]">
+                    第二題
+                </button>
+                <button type="button" onclick="openSimulation(3)"
+                    class="btn-emerald-glow w-full py-3.5 sm:py-4 px-6 rounded-xl text-lg sm:text-xl font-bold text-white tracking-wider transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400/60 cursor-pointer active:scale-[0.98]">
+                    第三題
+                </button>
+            </div>
+
+            <!-- 5. 底部即時時間戳記 -->
+            <div id="liveClock" class="text-sm sm:text-base text-[#e2e8f0] tracking-wide font-medium tabular-nums">
+                載入時間中...
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ==========================================
+         檢視區 2：頂部題目切換列與內嵌檢視區
+    =========================================== -->
+    <section id="simView" class="hidden flex-col w-full h-screen overflow-hidden bg-slate-950">
+        
+        <!-- 頂部工具列 (Header Bar) -->
+        <header class="shrink-0 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-5 py-2.5 shadow-lg z-20">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                
+                <!-- 左側：徽章與目前題目標題 -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/40 shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        配線模擬
+                    </span>
+                    <h2 id="currentSimTitle" class="text-sm sm:text-base font-bold text-slate-100 truncate">
+                        第一題：單相感應電動機正反轉控制
+                    </h2>
+                </div>
+
+                <!-- 中間／右側：題目切換列 + 返回首頁按鈕 -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3 ml-auto">
+                    
+                    <!-- 頂部題目切換列 -->
+                    <nav aria-label="題目切換" class="inline-flex items-center p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+                        <button type="button" id="tabBtn1" onclick="switchSimulation(1)"
+                            class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer">
+                            第一題
+                        </button>
+                        <button type="button" id="tabBtn2" onclick="switchSimulation(2)"
+                            class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer">
+                            第二題
+                        </button>
+                        <button type="button" id="tabBtn3" onclick="switchSimulation(3)"
+                            class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer">
+                            第三題
+                        </button>
+                    </nav>
+
+                    <!-- 返回首頁／說明 按鈕 -->
+                    <button type="button" onclick="returnHome()"
+                        class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-500 transition-all cursor-pointer active:scale-95">
+                        <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        <span>返回首頁／說明</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 下方內嵌檢視區 -->
+        <div class="relative flex-1 w-full bg-slate-950 overflow-hidden">
+            
+            <!-- 載入中提示遮罩 -->
+            <div id="loadingOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-sm z-10 transition-opacity duration-200">
+                <div class="w-10 h-10 border-4 border-slate-700 border-t-amber-400 rounded-full animate-spin mb-4"></div>
+                <p id="loadingText" class="text-sm font-medium text-slate-300">
+                    正在載入模擬器...
+                </p>
+                <p id="loadingSubText" class="text-xs text-slate-500 mt-1.5">
+                    若在無本機檔案的預覽環境中，請確認目標 HTML 檔案位於同一目錄。
+                </p>
+            </div>
+
+            <!-- 內嵌 iframe -->
+            <iframe id="simFrame" src="about:blank" title="工業配線模擬器"
+                class="w-full h-full border-0 bg-slate-950">
+            </iframe>
+        </div>
     </section>
 
-    <!-- 同視窗內嵌題目區 -->
-    <section class="sim-shell" id="simShell" aria-label="題目作答區">
-      <div class="sim-topbar">
-        <div class="sim-tabs" role="tablist" aria-label="切換題目">
-          <button class="tab-btn" type="button" data-q="0">第一題</button>
-          <button class="tab-btn" type="button" data-q="1">第二題</button>
-          <button class="tab-btn" type="button" data-q="2">第三題</button>
-        </div>
+    <!-- ==========================================
+         JavaScript 邏輯控制
+    =========================================== -->
+    <script>
+        // 定義三題的資料結構
+        const SIMULATIONS = {
+            1: {
+                id: 1,
+                label: '第一題',
+                title: '第一題：單相感應電動機正反轉控制',
+                file: 'NO_1.html'
+            },
+            2: {
+                id: 2,
+                label: '第二題',
+                title: '第二題：乾燥機控制電路',
+                file: 'NO_2.html'
+            },
+            3: {
+                id: 3,
+                label: '第三題',
+                title: '第三題：空氣壓縮機控制電路',
+                file: 'NO_3.html'
+            }
+        };
 
-        <div class="sim-actions">
-          <a class="ghost-link" id="directLink" href="#" target="_blank" rel="noopener noreferrer">開新分頁備援</a>
-          <button class="back-btn" type="button" id="backHomeBtn">返回說明頁</button>
-        </div>
-      </div>
+        // DOM 元素參照
+        const homeView = document.getElementById('homeView');
+        const simView = document.getElementById('simView');
+        const simFrame = document.getElementById('simFrame');
+        const currentSimTitle = document.getElementById('currentSimTitle');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const loadingText = document.getElementById('loadingText');
+        const loadingSubText = document.getElementById('loadingSubText');
 
-      <div class="iframe-wrap">
-        <iframe
-          id="simFrame"
-          title="配線模擬程式題目"
-          loading="eager"
-          referrerpolicy="no-referrer-when-downgrade"
-        ></iframe>
-        <div class="fallback-tip" id="fallbackTip">
-          <div>若題目網頁因伺服器安全設定（X-Frame-Options / CSP）拒絕內嵌顯示，可改用上方「開新分頁備援」。</div>
-        </div>
-      </div>
-    </section>
-  </main>
+        let currentSimId = null;
 
-  <script>
-    const QUESTIONS = [
-      { label: "第一題", url: "https://kahn0210.github.io/wiring-sim_NO_01/" },
-      { label: "第二題", url: "https://kahn0210.github.io/wiring-sim_NO_02/" },
-      { label: "第三題", url: "https://kahn0210.github.io/wiring-sim_NO_03/" }
-    ];
+        /**
+         * 從首頁進入指定題目
+         * @param {number} id - 題號 (1, 2, 3)
+         */
+        function openSimulation(id) {
+            homeView.classList.add('hidden');
+            simView.classList.remove('hidden');
+            simView.classList.add('flex');
+            switchSimulation(id);
+        }
 
-    const homeCard = document.getElementById("homeCard");
-    const simShell = document.getElementById("simShell");
-    const simFrame = document.getElementById("simFrame");
-    const directLink = document.getElementById("directLink");
-    const backHomeBtn = document.getElementById("backHomeBtn");
-    const clockEl = document.getElementById("clock");
-    const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+        /**
+         * 切換頂部題目與更新 iframe
+         * @param {number} id - 題號 (1, 2, 3)
+         */
+        function switchSimulation(id) {
+            const sim = SIMULATIONS[id];
+            if (!sim) return;
 
-    function openQuestion(index) {
-      const item = QUESTIONS[index];
-      if (!item) return;
+            currentSimId = id;
 
-      homeCard.classList.add("hidden");
-      simShell.classList.add("active");
+            // 更新標題文字
+            currentSimTitle.textContent = sim.title;
 
-      tabButtons.forEach((btn, i) => {
-        btn.classList.toggle("active", i === index);
-      });
+            // 更新頂部按鈕高亮樣式
+            [1, 2, 3].forEach((num) => {
+                const btn = document.getElementById(`tabBtn${num}`);
+                if (!btn) return;
 
-      directLink.href = item.url;
-      simFrame.title = `配線模擬程式 - ${item.label}`;
-      if (simFrame.src !== item.url) {
-        simFrame.src = item.url;
-      }
-    }
+                if (num === id) {
+                    // 啟用中狀態（琥珀黃邊框與微光背景）
+                    btn.className = 'tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer bg-amber-500/20 text-amber-300 border border-amber-400/70 shadow-sm';
+                } else {
+                    // 未啟用狀態
+                    btn.className = 'tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer text-slate-400 border border-transparent hover:text-slate-200 hover:bg-slate-800/80';
+                }
+            });
 
-    function backToHome() {
-      simShell.classList.remove("active");
-      homeCard.classList.remove("hidden");
-    }
+            // 顯示載入中遮罩
+            showLoading(sim);
 
-    document.querySelectorAll(".question-btn, .tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const idx = Number(btn.dataset.q);
-        openQuestion(idx);
-      });
-    });
+            // 載入對應的 HTML 檔案
+            try {
+                simFrame.src = sim.file;
+            } catch (err) {
+                console.error('無法載入模擬檔案：', err);
+                loadingText.textContent = `無法載入 ${sim.file}`;
+            }
+        }
 
-    backHomeBtn.addEventListener("click", backToHome);
+        /**
+         * 返回首頁／說明卡片
+         */
+        function returnHome() {
+            simView.classList.add('hidden');
+            simView.classList.remove('flex');
+            homeView.classList.remove('hidden');
 
-    const WEEKDAYS = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
-    function updateClock() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      const w = WEEKDAYS[now.getDay()];
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      const ss = String(now.getSeconds()).padStart(2, "0");
-      clockEl.textContent = `${y}年${m}月${d}日（${w}）${hh}時${mm}分${ss}秒`;
-    }
+            // 清除 iframe 避免背景音效或計時器持續運作
+            simFrame.src = 'about:blank';
+            currentSimId = null;
+        }
 
-    updateClock();
-    setInterval(updateClock, 1000);
-  </script>
+        /**
+         * 顯示載入動畫遮罩
+         * @param {object} sim - 題目資訊物件
+         */
+        function showLoading(sim) {
+            loadingText.textContent = `正在載入 ${sim.title} (${sim.file})...`;
+            loadingSubText.textContent = `若無本機檔案 ${sim.file}，請將其放置於本網頁同一資料夾中。`;
+            loadingOverlay.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+        }
+
+        /**
+         * 隱藏載入動畫遮罩
+         */
+        function hideLoading() {
+            loadingOverlay.classList.add('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                if (loadingOverlay.classList.contains('opacity-0')) {
+                    loadingOverlay.classList.add('hidden');
+                }
+            }, 220);
+        }
+
+        // 監聽 iframe 載入完成事件
+        simFrame.addEventListener('load', () => {
+            if (simFrame.getAttribute('src') !== 'about:blank') {
+                hideLoading();
+            }
+        });
+
+        /**
+         * 更新首頁底部即時中文時間戳記
+         * 格式範例：2026年12月21日（星期一）11時44分31秒
+         */
+        function updateLiveClock() {
+            const clockEl = document.getElementById('liveClock');
+            if (!clockEl) return;
+
+            const now = new Date();
+            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const pad = (n) => String(n).padStart(2, '0');
+
+            const year = now.getFullYear();
+            const month = pad(now.getMonth() + 1);
+            const day = pad(now.getDate());
+            const weekday = weekdays[now.getDay()];
+            const hours = pad(now.getHours());
+            const minutes = pad(now.getMinutes());
+            const seconds = pad(now.getSeconds());
+
+            clockEl.textContent = `${year}年${month}月${day}日（${weekday}）${hours}時${minutes}分${seconds}秒`;
+        }
+
+        // 啟動即時時鐘並每秒更新
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+    </script>
 </body>
 </html>
