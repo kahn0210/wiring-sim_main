@@ -108,17 +108,21 @@
 
             <!-- 4. 三個翡翠綠題目入口按鈕（橫向等寬並排） -->
             <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7">
-                <button type="button" onclick="openSimulation(1)"
+                <button type="button" onclick="openSimulation(1)" data-file="NO_1.html" data-title="第一題"
                     class="btn-emerald-glow w-full py-3.5 sm:py-4 px-6 rounded-xl text-lg sm:text-xl font-bold text-white tracking-wider transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400/60 cursor-pointer active:scale-[0.98]">
                     第一題
                 </button>
-                <button type="button" onclick="openSimulation(2)"
+                <button type="button" onclick="openSimulation(2)" data-file="NO_2.html" data-title="第二題"
                     class="btn-emerald-glow w-full py-3.5 sm:py-4 px-6 rounded-xl text-lg sm:text-xl font-bold text-white tracking-wider transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400/60 cursor-pointer active:scale-[0.98]">
                     第二題
                 </button>
-                <button type="button" onclick="openSimulation(3)"
+                <button type="button" onclick="openSimulation(3)" data-file="NO_3.html" data-title="第三題"
                     class="btn-emerald-glow w-full py-3.5 sm:py-4 px-6 rounded-xl text-lg sm:text-xl font-bold text-white tracking-wider transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400/60 cursor-pointer active:scale-[0.98]">
                     第三題
+                </button>
+                <button type="button" onclick="openSimulation(4)" data-file="NO_4.html" data-title="第四題"
+                    class="btn-emerald-glow w-full py-3.5 sm:py-4 px-6 rounded-xl text-lg sm:text-xl font-bold text-white tracking-wider transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400/60 cursor-pointer active:scale-[0.98]">
+                    第四題
                 </button>
             </div>
 
@@ -143,18 +147,22 @@
                 <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                     
                     <!-- 頂部題目切換列 -->
-                    <nav aria-label="題目切換" class="inline-flex items-center p-1 rounded-xl bg-slate-950/90 border border-slate-800">
-                        <button type="button" id="tabBtn1" onclick="switchSimulation(1)"
+                    <nav id="simTabs" aria-label="題目切換" class="inline-flex items-center p-1 rounded-xl bg-slate-950/90 border border-slate-800">
+                        <button type="button" id="tabBtn1" onclick="switchSimulation(1)" data-file="NO_1.html" data-title="第一題"
                             class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer">
                             第一題
                         </button>
-                        <button type="button" id="tabBtn2" onclick="switchSimulation(2)"
+                        <button type="button" id="tabBtn2" onclick="switchSimulation(2)" data-file="NO_2.html" data-title="第二題"
                             class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer">
                             第二題
                         </button>
-                        <button type="button" id="tabBtn3" onclick="switchSimulation(3)"
+                        <button type="button" id="tabBtn3" onclick="switchSimulation(3)" data-file="NO_3.html" data-title="第三題"
                             class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer">
                             第三題
+                        </button>
+                        <button type="button" id="tabBtn4" onclick="switchSimulation(4)" data-file="NO_4.html" data-title="第四題"
+                            class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer">
+                            第四題
                         </button>
                     </nav>
 
@@ -188,14 +196,31 @@
             <iframe id="simFrame" src="about:blank" title="工業配線模擬器"
                 class="w-full h-full border-0 bg-slate-950">
             </iframe>
+
+            <!-- 外部檔案載入失敗 / 預覽環境 Fallback 提示 -->
+            <div id="fallbackNotice" class="hidden absolute inset-0 flex items-center justify-center bg-slate-950/95 p-6 z-10">
+                <div class="max-w-md w-full bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center shadow-2xl">
+                    <p id="fallbackTitle" class="text-lg font-bold text-amber-300 mb-2">找不到模擬檔案</p>
+                    <p id="fallbackDesc" class="text-sm text-slate-300 leading-relaxed mb-5">
+                        目前無法載入對應的題目 HTML，請確認檔案是否與 index.html 位於同一資料夾。
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button type="button" id="retryLoadBtn"
+                            class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+                            重新載入
+                        </button>
+                        <button type="button" id="fallbackHomeBtn"
+                            class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 cursor-pointer">
+                            返回首頁／說明
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
-    <!-- ==========================================
-         JavaScript 邏輯控制
-    =========================================== -->
     <script>
-        // 定義三題的資料結構
+        // 定義四題的資料結構
         const SIMULATIONS = {
             1: {
                 id: 1,
@@ -214,6 +239,12 @@
                 label: '第三題',
                 title: '第三題：空氣壓縮機控制電路',
                 file: 'NO_3.html'
+            },
+            4: {
+                id: 4,
+                label: '第四題',
+                title: '第四題',
+                file: 'NO_4.html'
             }
         };
 
@@ -224,14 +255,20 @@
         const loadingOverlay = document.getElementById('loadingOverlay');
         const loadingText = document.getElementById('loadingText');
         const loadingSubText = document.getElementById('loadingSubText');
+        const fallbackNotice = document.getElementById('fallbackNotice');
+        const fallbackTitle = document.getElementById('fallbackTitle');
+        const fallbackDesc = document.getElementById('fallbackDesc');
 
         let currentSimId = null;
+        let loadTimeoutId = null;
+        let clockIntervalId = null;
 
         /**
          * 從首頁進入指定題目
-         * @param {number} id - 題號 (1, 2, 3)
+         * @param {number} id - 題號 (1, 2, 3, 4)
          */
         function openSimulation(id) {
+            if (!SIMULATIONS[id] || !homeView || !simView) return;
             homeView.classList.add('hidden');
             simView.classList.remove('hidden');
             simView.classList.add('flex');
@@ -240,16 +277,17 @@
 
         /**
          * 切換頂部題目與更新 iframe
-         * @param {number} id - 題號 (1, 2, 3)
+         * @param {number} id - 題號 (1, 2, 3, 4)
          */
         function switchSimulation(id) {
             const sim = SIMULATIONS[id];
-            if (!sim) return;
+            if (!sim || !simFrame) return;
 
             currentSimId = id;
+            hideFallback();
 
             // 更新頂部按鈕高亮樣式
-            [1, 2, 3].forEach((num) => {
+            [1, 2, 3, 4].forEach((num) => {
                 const btn = document.getElementById(`tabBtn${num}`);
                 if (!btn) return;
 
@@ -265,12 +303,18 @@
             // 顯示載入中遮罩
             showLoading(sim);
 
+            // 設定逾時防呆，避免預覽環境或缺檔時永遠卡在載入遮罩
+            if (loadTimeoutId) clearTimeout(loadTimeoutId);
+            loadTimeoutId = setTimeout(() => {
+                showFallback(sim, '載入逾時或找不到檔案');
+            }, 3500);
+
             // 載入對應的 HTML 檔案
             try {
                 simFrame.src = sim.file;
             } catch (err) {
                 console.error('無法載入模擬檔案：', err);
-                loadingText.textContent = `無法載入 ${sim.file}`;
+                showFallback(sim, '無法載入模擬檔案');
             }
         }
 
@@ -278,12 +322,24 @@
          * 返回首頁／說明卡片
          */
         function returnHome() {
-            simView.classList.add('hidden');
-            simView.classList.remove('flex');
-            homeView.classList.remove('hidden');
+            if (loadTimeoutId) {
+                clearTimeout(loadTimeoutId);
+                loadTimeoutId = null;
+            }
+            hideFallback();
+
+            if (simView) {
+                simView.classList.add('hidden');
+                simView.classList.remove('flex');
+            }
+            if (homeView) {
+                homeView.classList.remove('hidden');
+            }
 
             // 清除 iframe 避免背景音效或計時器持續運作
-            simFrame.src = 'about:blank';
+            if (simFrame) {
+                simFrame.src = 'about:blank';
+            }
             currentSimId = null;
         }
 
@@ -292,6 +348,7 @@
          * @param {object} sim - 題目資訊物件
          */
         function showLoading(sim) {
+            if (!loadingOverlay || !loadingText || !loadingSubText) return;
             loadingText.textContent = `正在載入 ${sim.title} (${sim.file})...`;
             loadingSubText.textContent = `若無本機檔案 ${sim.file}，請將其放置於本網頁同一資料夾中。`;
             loadingOverlay.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
@@ -301,6 +358,7 @@
          * 隱藏載入動畫遮罩
          */
         function hideLoading() {
+            if (!loadingOverlay) return;
             loadingOverlay.classList.add('opacity-0', 'pointer-events-none');
             setTimeout(() => {
                 if (loadingOverlay.classList.contains('opacity-0')) {
@@ -309,16 +367,62 @@
             }, 220);
         }
 
-        // 監聽 iframe 載入完成事件
-        simFrame.addEventListener('load', () => {
-            if (simFrame.getAttribute('src') !== 'about:blank') {
-                hideLoading();
+        /**
+         * 顯示外部檔案載入失敗提示
+         * @param {object} sim - 題目資訊物件
+         * @param {string} reason - 錯誤原因
+         */
+        function showFallback(sim, reason) {
+            hideLoading();
+            if (!fallbackNotice || !fallbackTitle || !fallbackDesc) return;
+            fallbackTitle.textContent = `${sim.title}（${sim.file}）${reason}`;
+            fallbackDesc.textContent = `目前預覽環境或目錄中找不到 ${sim.file}。部署時請將 NO_1.html～NO_4.html 與 index.html 放在同一資料夾後再重新載入。`;
+            fallbackNotice.classList.remove('hidden');
+        }
+
+        /**
+         * 隱藏 Fallback 提示
+         */
+        function hideFallback() {
+            if (fallbackNotice) {
+                fallbackNotice.classList.add('hidden');
             }
-        });
+        }
+
+        /**
+         * 檢查 iframe 內容是否為空或錯誤頁
+         */
+        function handleFrameLoad() {
+            if (!simFrame) return;
+            const srcAttr = simFrame.getAttribute('src') || '';
+            if (srcAttr === 'about:blank') {
+                hideLoading();
+                return;
+            }
+
+            if (loadTimeoutId) {
+                clearTimeout(loadTimeoutId);
+                loadTimeoutId = null;
+            }
+
+            const sim = SIMULATIONS[currentSimId];
+            try {
+                const doc = simFrame.contentDocument;
+                if (doc && doc.body && doc.body.innerText.trim() === '' && doc.body.children.length === 0) {
+                    if (sim) showFallback(sim, '內容為空或無法讀取');
+                    return;
+                }
+            } catch (e) {
+                // 跨域或本機協定限制時仍視為已載入，交由遮罩關閉
+            }
+
+            hideFallback();
+            hideLoading();
+        }
 
         /**
          * 更新首頁底部即時中文時間戳記
-         * 格式範例：2026年12月21日（星期一）11時44分31秒
+         * 格式：YYYY年M月D日（星期X）HH時MM分SS秒
          */
         function updateLiveClock() {
             const clockEl = document.getElementById('liveClock');
@@ -329,8 +433,8 @@
             const pad = (n) => String(n).padStart(2, '0');
 
             const year = now.getFullYear();
-            const month = pad(now.getMonth() + 1);
-            const day = pad(now.getDate());
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
             const weekday = weekdays[now.getDay()];
             const hours = pad(now.getHours());
             const minutes = pad(now.getMinutes());
@@ -339,9 +443,67 @@
             clockEl.textContent = `${year}年${month}月${day}日（${weekday}）${hours}時${minutes}分${seconds}秒`;
         }
 
-        // 啟動即時時鐘並每秒更新
-        updateLiveClock();
-        setInterval(updateLiveClock, 1000);
+        /**
+         * 初始化事件監聽與即時時鐘
+         */
+        function initApp() {
+            updateLiveClock();
+            if (clockIntervalId) clearInterval(clockIntervalId);
+            clockIntervalId = setInterval(updateLiveClock, 1000);
+
+            if (simFrame) {
+                simFrame.addEventListener('load', handleFrameLoad);
+                simFrame.addEventListener('error', () => {
+                    const sim = SIMULATIONS[currentSimId];
+                    if (sim) showFallback(sim, '載入失敗');
+                });
+            }
+
+            // 首頁按鈕事件委派（防呆支援 NO_1.html ~ NO_4.html）
+            if (homeView) {
+                homeView.addEventListener('click', (event) => {
+                    const btn = event.target.closest('button[data-file]');
+                    if (!btn) return;
+                    const file = btn.getAttribute('data-file') || '';
+                    const match = file.match(/NO_(\d+)\.html/i);
+                    if (match) {
+                        openSimulation(Number(match[1]));
+                    }
+                });
+            }
+
+            // 頂部切換列事件委派
+            const simTabs = document.getElementById('simTabs');
+            if (simTabs) {
+                simTabs.addEventListener('click', (event) => {
+                    const btn = event.target.closest('button[data-file]');
+                    if (!btn) return;
+                    const file = btn.getAttribute('data-file') || '';
+                    const match = file.match(/NO_(\d+)\.html/i);
+                    if (match) {
+                        switchSimulation(Number(match[1]));
+                    }
+                });
+            }
+
+            const retryLoadBtn = document.getElementById('retryLoadBtn');
+            if (retryLoadBtn) {
+                retryLoadBtn.addEventListener('click', () => {
+                    if (currentSimId) switchSimulation(currentSimId);
+                });
+            }
+
+            const fallbackHomeBtn = document.getElementById('fallbackHomeBtn');
+            if (fallbackHomeBtn) {
+                fallbackHomeBtn.addEventListener('click', returnHome);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
     </script>
 </body>
 </html>
