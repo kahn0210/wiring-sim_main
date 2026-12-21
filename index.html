@@ -137,21 +137,10 @@
         
         <!-- 頂部工具列 (Header Bar) -->
         <header class="shrink-0 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-3 sm:px-5 py-2.5 shadow-lg z-20">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center justify-end gap-3">
                 
-                <!-- 左側：徽章與目前題目標題 -->
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/40 shrink-0">
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                        配線模擬
-                    </span>
-                    <h2 id="currentSimTitle" class="text-sm sm:text-base font-bold text-slate-100 truncate">
-                        第一題：單相感應電動機正反轉控制
-                    </h2>
-                </div>
-
-                <!-- 中間／右側：題目切換列 + 返回首頁按鈕 -->
-                <div class="flex flex-wrap items-center gap-2 sm:gap-3 ml-auto">
+                <!-- 右側：題目切換列 + 返回首頁按鈕 -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                     
                     <!-- 頂部題目切換列 -->
                     <nav aria-label="題目切換" class="inline-flex items-center p-1 rounded-xl bg-slate-950/90 border border-slate-800">
@@ -232,7 +221,6 @@
         const homeView = document.getElementById('homeView');
         const simView = document.getElementById('simView');
         const simFrame = document.getElementById('simFrame');
-        const currentSimTitle = document.getElementById('currentSimTitle');
         const loadingOverlay = document.getElementById('loadingOverlay');
         const loadingText = document.getElementById('loadingText');
         const loadingSubText = document.getElementById('loadingSubText');
@@ -259,9 +247,6 @@
             if (!sim) return;
 
             currentSimId = id;
-
-            // 更新標題文字
-            currentSimTitle.textContent = sim.title;
 
             // 更新頂部按鈕高亮樣式
             [1, 2, 3].forEach((num) => {
