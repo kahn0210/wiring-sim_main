@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工業控制相關職類：配線模擬程式</title>
+  <!-- 載入 Tailwind CSS 與 Inter / 繁體中文字體 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* 設定基礎字體與深藍黑漸層背景 */
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #0f172a 0%, #0b111c 65%, #070b12 100%);
+      color: #e2e8f0;
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 1rem;
+      overflow-x: hidden;
+    }
+
+    /* 中央圓角卡片容器 */
+    .main-card {
+      background: linear-gradient(180deg, #101927 0%, #0d1522 100%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 24px;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    /* 頂部膠囊徽章 */
+    .category-badge {
+      background: linear-gradient(180deg, #0b4f3a 0%, #0d3d2f 100%);
+      border: 1.5px solid rgba(34, 197, 94, 0.36);
+      border-radius: 9999px;
+      box-shadow:
+        0 8px 24px rgba(11, 79, 58, 0.35),
+        inset 0 1px 0 rgba(167, 243, 208, 0.18);
+    }
+
+    /* 注意事項內嵌卡片 */
+    .notice-card {
+      background-color: #131d2d;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    /* 三個題目進入按鈕（翡翠綠漸層、hover 微浮動與亮度提升、清楚 focus） */
+    .quiz-btn {
+      background: linear-gradient(180deg, #0f8a5f 0%, #0b734e 100%);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 14px;
+      box-shadow:
+        0 8px 20px rgba(11, 115, 78, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition:
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+    }
+
+    .quiz-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+      border-color: rgba(110, 231, 183, 0.65);
+      box-shadow:
+        0 12px 26px rgba(15, 138, 95, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .quiz-btn:active {
+      transform: translateY(0);
+      filter: brightness(0.98);
+    }
+
+    .quiz-btn:focus-visible {
+      outline: 3px solid rgba(52, 211, 153, 0.75);
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <!-- 主容器卡片 -->
+  <main class="main-card w-full max-w-[680px] px-6 py-9 sm:px-12 sm:py-11 flex flex-col items-center">
+    <!-- 頂部膠囊徽章 -->
+    <div class="category-badge px-8 py-3.5 sm:px-12 sm:py-4 mb-7 text-center">
+      <span class="text-xl sm:text-[1.75rem] font-bold tracking-wider text-white select-none">
+        工業控制相關職類
+      </span>
+    </div>
+
+    <!-- 主標題 -->
+    <h1 class="text-center text-lg sm:text-[1.5rem] font-bold text-slate-50 tracking-wide mb-7 leading-snug">
+      歡迎使用工業控制相關職類：配線模擬程式
+    </h1>
+
+    <!-- 注意事項卡片 -->
+    <section
+      aria-label="注意事項"
+      class="notice-card w-full max-w-[540px] px-6 py-6 sm:px-8 sm:py-7 mb-8 text-left"
+    >
+      <h2 class="text-amber-400 font-bold text-base sm:text-[1.0625rem] mb-4 tracking-wide">
+        注意：
+      </h2>
+      <ol class="space-y-3.5 text-slate-200 text-[0.95rem] sm:text-[1.025rem] leading-relaxed">
+        <li>1. 本模擬程式不得作商業用途。</li>
+        <li>2. 本模擬程式為一般配線練習資料。</li>
+        <li>3. 只提供給學員課後練習使用。</li>
+        <li>4. 了解相關注意，請選擇下方題目進入配線模擬程式。</li>
+      </ol>
+    </section>
+
+    <!-- 三個題目進入按鈕 -->
+    <nav
+      aria-label="配線模擬程式題目選擇"
+      class="w-full max-w-[540px] grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 mb-8"
+    >
+      <a
+        href="https://kahn0210.github.io/wiring-sim_NO_01/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="quiz-btn w-full py-3.5 px-4 text-center text-white font-bold text-base sm:text-lg tracking-wider flex items-center justify-center"
+      >
+        第一題
+      </a>
+
+      <a
+        href="https://kahn0210.github.io/wiring-sim_NO_02/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="quiz-btn w-full py-3.5 px-4 text-center text-white font-bold text-base sm:text-lg tracking-wider flex items-center justify-center"
+      >
+        第二題
+      </a>
+
+      <a
+        href="https://kahn0210.github.io/wiring-sim_NO_03/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="quiz-btn w-full py-3.5 px-4 text-center text-white font-bold text-base sm:text-lg tracking-wider flex items-center justify-center"
+      >
+        第三題
+      </a>
+    </nav>
+
+    <!-- 底部即時時間顯示 -->
+    <footer class="text-center">
+      <time
+        id="live-clock"
+        class="text-sm sm:text-[1.05rem] text-slate-300/90 tracking-wider font-medium tabular-nums"
+      >
+        2026年12月21日 (星期一) 10時35分51秒
+      </time>
+    </footer>
+  </main>
+
+  <script>
+    /**
+     * 格式化並更新底部即時時間（格式：YYYY年MM月DD日 (星期X) HH時mm分ss秒）
+     */
+    function updateLiveClock() {
+      const clockElement = document.getElementById("live-clock");
+      if (!clockElement) return;
+
+      try {
+        const now = new Date();
+        const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        const weekday = weekdays[now.getDay()];
+
+        const hours = String(now.getHours()).padStart(2, "0");
+        const minutes = String(now.getMinutes()).padStart(2, "0");
+        const seconds = String(now.getSeconds()).padStart(2, "0");
+
+        clockElement.textContent = `${year}年${month}月${day}日 (${weekday}) ${hours}時${minutes}分${seconds}秒`;
+      } catch (error) {
+        console.error("更新時間失敗：", error);
+      }
+    }
+
+    // 立即執行一次避免初始延遲，隨後每秒更新
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+  </script>
+</body>
+</html>
