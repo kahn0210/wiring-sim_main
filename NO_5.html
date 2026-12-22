@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第五題：兩台抽水機交替運轉控制電路</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      user-select: none;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    @keyframes pulseError {
+      0%, 100% { r: 6.5; stroke-opacity: 1; fill: #ef4444; }
+      50% { r: 9.8; stroke-opacity: 0.4; fill: #fca5a5; }
+    }
+    .terminal-error {
+      animation: pulseError 1.1s infinite ease-in-out;
+    }
+
+    .wire-path {
+      transition: stroke-width 0.15s ease, opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .wire-path:hover {
+      stroke-width: 6.2px !important;
+      filter: drop-shadow(0 0 4px rgba(255,255,255,0.85));
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- 頂部導覽與工具列 -->
+  <header class="bg-slate-800 border-b border-slate-700 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-md z-20">
+    <div class="flex items-center gap-3">
+      <div class="bg-amber-500 text-slate-900 font-bold px-2.5 py-1 rounded text-sm tracking-wide shadow">
+        配線模擬
+      </div>
+      <div>
+        <h1 class="text-base md:text-lg font-bold text-white leading-tight">
+          第五題：兩台抽水機交替運轉控制電路
+        </h1>
+      </div>
+    </div>
+
+    <!-- 右側操作群組 -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="btnToggleSchematic" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs md:text-sm font-medium px-3 py-2 rounded-lg shadow transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+        <span>對照電路圖</span>
+      </button>
+
+      <button id="btnCheckWiring" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs md:text-sm font-bold px-3.5 py-2 rounded-lg shadow transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span>檢查配線 (批改)</span>
+      </button>
+
+      <button id="btnUndo" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs md:text-sm px-3 py-2 rounded-lg border border-slate-600 transition" title="復原上一條配線">
+        ↩ 復原
+      </button>
+
+      <button id="btnClear" class="bg-rose-900/70 hover:bg-rose-800 text-rose-200 text-xs md:text-sm px-3 py-2 rounded-lg border border-rose-700/60 transition" title="清除畫布所有導線">
+        🗑 全部清除
+      </button>
+    </div>
+  </header>
+
+  <!-- 次要工具列：導線顏色選擇與分階段教學示範（不含走線區域選單） -->
+  <div class="bg-slate-800/80 border-b border-slate-700/80 px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="text-slate-400 font-medium">導線顏色：</span>
+      <button data-color="auto" class="color-btn ring-2 ring-amber-400 bg-slate-700 text-white px-2.5 py-1 rounded-md font-medium flex items-center gap-1.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-red-500 via-yellow-400 to-emerald-500"></span>
+        自動依迴路配色
+      </button>
+      <button data-color="#ef4444" class="color-btn bg-slate-700/70 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-md flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-full bg-red-500 border border-white/30"></span>紅線 (R)
+      </button>
+      <button data-color="#f8fafc" class="color-btn bg-slate-700/70 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-md flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-full bg-slate-100 border border-slate-400"></span>白線 (S)
+      </button>
+      <button data-color="#1e293b" class="color-btn bg-slate-700/70 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-md flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-full bg-slate-900 border border-slate-400"></span>黑線 (T)
+      </button>
+      <button data-color="#facc15" class="color-btn bg-slate-700/70 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-md flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-full bg-yellow-400 border border-yellow-700"></span>黃線 (控制)
+      </button>
+      <button data-color="#22c55e" class="color-btn bg-slate-700/70 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-md flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-full bg-green-500 border border-white/30"></span>綠線 (接地)
+      </button>
+      <button data-color="#38bdf8" class="color-btn bg-slate-700/70 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-md flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-full bg-sky-400 border border-white/30"></span>藍線 (輔助)
+      </button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5">
+      <span class="text-amber-400 font-medium">📖 教學示範：</span>
+      <button id="btnDemo1" class="bg-slate-700 hover:bg-amber-600 hover:text-slate-900 text-slate-200 px-2.5 py-1 rounded transition font-medium">
+        1. 主電路與接地
+      </button>
+      <button id="btnDemo2" class="bg-slate-700 hover:bg-amber-600 hover:text-slate-900 text-slate-200 px-2.5 py-1 rounded transition font-medium">
+        2. 控制電源與過門端子共點
+      </button>
+      <button id="btnDemo3" class="bg-slate-700 hover:bg-amber-600 hover:text-slate-900 text-slate-200 px-2.5 py-1 rounded transition font-medium">
+        3. 水位/交替/蜂鳴器警報邏輯
+      </button>
+      <button id="btnDemo4" class="bg-amber-500 hover:bg-amber-400 text-slate-900 px-2.5 py-1 rounded transition font-bold shadow-sm">
+        4. 完整標準解答
+      </button>
+    </div>
+  </div>
+
+  <!-- 主工作區 -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+
+    <!-- 左側/中央：高解析度工業配線配置畫布 -->
+    <main class="flex-1 bg-slate-950 p-2 md:p-4 flex flex-col items-center justify-start overflow-auto relative">
+
+      <!-- 狀態提示列 -->
+      <div class="w-full max-w-[1380px] mb-2 flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-lg text-xs">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="statusGuide" class="text-slate-300">操作提示：點擊任一元件端子（螺絲孔）作為起點，再點擊目標端子完成連線。</span>
+        </div>
+        <div class="flex items-center gap-3 text-slate-400">
+          <span>已連接導線：<strong id="wireCount" class="text-white">0</strong> 條</span>
+          <span>完成度：<strong id="progressText" class="text-amber-400">0%</strong></span>
+        </div>
+      </div>
+
+      <!-- 畫布外框 -->
+      <div id="canvasWrapper" class="w-full max-w-[1380px] bg-white rounded-xl shadow-2xl border-2 border-slate-700 overflow-hidden relative">
+        <svg id="wiringSvg" viewBox="0 0 1360 800" class="w-full h-auto block touch-manipulation">
+          <defs>
+            <radialGradient id="brassScrew" cx="40%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="65%" stop-color="#ca8a04"/>
+              <stop offset="100%" stop-color="#854d0e"/>
+            </radialGradient>
+            <radialGradient id="silverScrew" cx="40%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="65%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </radialGradient>
+            <filter id="wireShadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-color="#000000" flood-opacity="0.35"/>
+            </filter>
+          </defs>
+
+          <!-- 背景白底與淡網格線 -->
+          <rect x="0" y="0" width="1360" height="800" fill="#ffffff" />
+          <g stroke="#f1f5f9" stroke-width="1">
+            <path d="M0 100 H1360 M0 200 H1360 M0 300 H1360 M0 400 H1360 M0 500 H1360 M0 600 H1360 M0 700 H1360" />
+            <path d="M200 0 V800 M400 0 V800 M600 0 V800 M800 0 V800 M1000 0 V800 M1200 0 V800" />
+          </g>
+
+          <!-- 器具板與門板分區框線 -->
+          <rect x="12" y="12" width="846" height="776" rx="10" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="8 6" />
+          <text x="844" y="34" text-anchor="end" fill="#64748b" font-size="13" font-weight="bold">器具板配置區</text>
+
+          <rect x="876" y="12" width="472" height="776" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="8 6" />
+          <text x="1334" y="34" text-anchor="end" fill="#64748b" font-size="13" font-weight="bold">門板元件與電極棒區</text>
+
+          <!-- ==================== 元件繪製圖層 ==================== -->
+          <g id="componentsLayer">
+
+            <!-- 1. MCCB (左上角 3P 無熔絲斷路器) -->
+            <g transform="translate(26, 36)">
+              <text x="80" y="-8" text-anchor="middle" fill="#1e293b" font-size="13.5" font-weight="bold">MCCB (3P 30A)</text>
+              <rect x="0" y="0" width="160" height="244" rx="4" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5" />
+              <rect x="0" y="0" width="160" height="44" rx="3" fill="#94a3b8" />
+              <rect x="0" y="200" width="160" height="44" rx="3" fill="#94a3b8" />
+              <rect x="14" y="88" width="44" height="72" rx="3" fill="#1d4ed8" />
+              <rect x="102" y="88" width="44" height="72" rx="3" fill="#1d4ed8" />
+              <rect x="64" y="102" width="32" height="26" rx="2" fill="#16a34a" stroke="#14532d" />
+              <text x="80" y="114" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="bold">OFF</text>
+              <text x="80" y="124" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="bold">0</text>
+              <rect x="64" y="131" width="32" height="16" rx="2" fill="#1e3a8a" />
+              <text x="80" y="143" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="bold">30A</text>
+              <circle cx="52" cy="148" r="5" fill="#ef4444" stroke="#7f1d1d" />
+              <circle cx="54" cy="54" r="6" fill="#0f172a" />
+              <circle cx="106" cy="54" r="6" fill="#0f172a" />
+              <circle cx="54" cy="190" r="6" fill="#0f172a" />
+              <circle cx="106" cy="190" r="6" fill="#0f172a" />
+            </g>
+
+            <!-- 2. F1, F2 (中上並排卡式保險絲座) -->
+            <g transform="translate(362, 62)">
+              <rect x="0" y="0" width="40" height="172" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" />
+              <rect x="4" y="32" width="32" height="108" fill="#cbd5e1" stroke="#94a3b8" />
+              <rect x="9" y="78" width="22" height="16" rx="1" fill="#ef4444" stroke="#991b1b" />
+              <text x="20" y="190" text-anchor="middle" fill="#1d4ed8" font-size="12.5" font-weight="bold">F1</text>
+
+              <rect x="40" y="0" width="40" height="172" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" />
+              <rect x="44" y="32" width="32" height="108" fill="#cbd5e1" stroke="#94a3b8" />
+              <rect x="49" y="78" width="22" height="16" rx="1" fill="#ef4444" stroke="#991b1b" />
+              <text x="60" y="190" text-anchor="middle" fill="#1d4ed8" font-size="12.5" font-weight="bold">F2</text>
+            </g>
+
+            <!-- 3. MR (右上器具板區 8腳交替電驛圓座) -->
+            <g transform="translate(612, 62)">
+              <rect x="0" y="0" width="128" height="162" rx="3" fill="#18181b" stroke="#3f3f46" />
+              <polygon points="48,162 80,162 74,170 54,170" fill="#ea580c" />
+              <rect x="60" y="0" width="8" height="162" fill="#ea580c" opacity="0.88" />
+              <circle cx="64" cy="81" r="28" fill="#27272a" stroke="#52525b" stroke-width="2" />
+              <circle cx="64" cy="81" r="9" fill="#09090b" stroke="#71717a" stroke-width="1.2" />
+              <g fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">
+                <text x="18" y="36">6</text>
+                <text x="48" y="36">5</text>
+                <text x="80" y="36">4</text>
+                <text x="110" y="36">3</text>
+                <text x="18" y="132">7</text>
+                <text x="48" y="132">8</text>
+                <text x="80" y="132">1</text>
+                <text x="110" y="132">2</text>
+              </g>
+              <text x="64" y="188" text-anchor="middle" fill="#1d4ed8" font-size="13.5" font-weight="bold">MR (交替電驛)</text>
+            </g>
+
+            <!-- 4. MC1+TH-RY1 與 MC2+TH-RY2 (動態繪製，13NO/14NO 位於右側黑框內) -->
+            <g id="compMC1" transform="translate(232, 326)"></g>
+            <g id="compMC2" transform="translate(388, 326)"></g>
+
+            <!-- 5. FS (OMRON 61F-G / 61F-11 液面控制電驛) 與下方 8P 端子台 -->
+            <g transform="translate(570, 316)">
+              <rect x="0" y="0" width="166" height="236" rx="10" fill="#94a3b8" stroke="#64748b" stroke-width="1.5" />
+              <circle cx="83" cy="20" r="10" fill="#334155" />
+              <rect x="14" y="48" width="62" height="148" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+              <text x="45" y="72" text-anchor="middle" fill="#1e293b" font-size="10.5" font-weight="bold">OMRON</text>
+              <text x="45" y="86" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="bold">61F-G</text>
+              <rect x="24" y="102" width="42" height="72" rx="2" fill="#475569" />
+
+              <rect x="90" y="48" width="62" height="148" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+              <text x="121" y="72" text-anchor="middle" fill="#1e293b" font-size="10.5" font-weight="bold">OMRON</text>
+              <text x="121" y="86" text-anchor="middle" fill="#1e293b" font-size="10" font-weight="bold">61F-11</text>
+              <rect x="100" y="102" width="42" height="72" rx="2" fill="#475569" />
+
+              <text x="83" y="220" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="bold">FS 液面控制電驛</text>
+
+              <!-- 下方 8P 端子台：S0, S2, Tc, Tb, Ta, E1, E2, E3 -->
+              <g transform="translate(-24, 246)">
+                <rect x="0" y="0" width="214" height="62" rx="3" fill="#cbd5e1" stroke="#64748b" />
+                <rect x="8" y="4" width="198" height="54" fill="#18181b" />
+                <rect x="8" y="28" width="198" height="6" fill="#09090b" />
+                <g fill="#facc15" font-size="9.5" font-weight="bold" text-anchor="middle">
+                  <text x="21" y="34">S0</text>
+                  <text x="46" y="34">S2</text>
+                  <text x="71" y="34">Tc</text>
+                  <text x="96" y="34">Tb</text>
+                  <text x="121" y="34">Ta</text>
+                  <text x="146" y="34">E1</text>
+                  <text x="171" y="34">E2</text>
+                  <text x="196" y="34">E3</text>
+                </g>
+              </g>
+            </g>
+
+            <!-- 6. 左下角：箱內接地銅板 (4孔) -->
+            <g transform="translate(26, 704)">
+              <text x="80" y="-8" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="bold">箱內接地銅板 (E)</text>
+              <rect x="0" y="0" width="28" height="66" rx="3" fill="#09090b" />
+              <rect x="132" y="0" width="28" height="66" rx="3" fill="#09090b" />
+              <rect x="4" y="6" width="152" height="26" rx="4" fill="#eab308" stroke="#a16207" />
+              <circle cx="14" cy="19" r="4.5" fill="#94a3b8" />
+              <circle cx="146" cy="19" r="4.5" fill="#94a3b8" />
+            </g>
+
+            <!-- 箱體接地 (位於箱內接地銅板與 TB1 之間) -->
+            <g id="chassisGroundComp">
+              <text x="208" y="698" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="bold">箱體接地</text>
+              <rect x="195" y="707" width="26" height="30" rx="5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5" />
+              <circle cx="208" cy="722" r="9.5" fill="#cbd5e1" stroke="#475569" stroke-width="1.2" />
+            </g>
+
+            <!-- 7. 左下 TB1 (U1, V1, W1, PE) 與 TB2 (U2, V2, W2, PE) -->
+            <g transform="translate(232, 706)">
+              <text x="68" y="-8" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="bold">TB1 (抽水機 NO.1)</text>
+              <rect x="0" y="0" width="136" height="64" rx="3" fill="#94a3b8" stroke="#475569" />
+              <rect x="10" y="3" width="116" height="58" fill="#18181b" />
+              <rect x="10" y="29" width="116" height="6" fill="#09090b" />
+              <g fill="#facc15" font-size="9.5" font-weight="bold" text-anchor="middle">
+                <text x="25" y="35">U1</text>
+                <text x="54" y="35">V1</text>
+                <text x="83" y="35">W1</text>
+                <text x="112" y="35">PE</text>
+              </g>
+            </g>
+
+            <g transform="translate(388, 706)">
+              <text x="68" y="-8" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="bold">TB2 (抽水機 NO.2)</text>
+              <rect x="0" y="0" width="136" height="64" rx="3" fill="#94a3b8" stroke="#475569" />
+              <rect x="10" y="3" width="116" height="58" fill="#18181b" />
+              <rect x="10" y="29" width="116" height="6" fill="#09090b" />
+              <g fill="#facc15" font-size="9.5" font-weight="bold" text-anchor="middle">
+                <text x="25" y="35">U2</text>
+                <text x="54" y="35">V2</text>
+                <text x="83" y="35">W2</text>
+                <text x="112" y="35">PE</text>
+              </g>
+            </g>
+
+            <!-- 8. 中右直立 12P 過門端子台 (1~12) -->
+            <g transform="translate(888, 224)">
+              <text x="34" y="-10" text-anchor="middle" fill="#1e293b" font-size="12.5" font-weight="bold">過門端子台</text>
+              <rect x="0" y="0" width="68" height="330" rx="2" fill="#cbd5e1" stroke="#64748b" />
+              <rect x="3" y="10" width="62" height="310" fill="#18181b" />
+              <rect x="25" y="10" width="18" height="310" fill="#09090b" />
+              <g fill="#e2e8f0" font-size="9.5" font-weight="bold" text-anchor="middle">
+                <text x="34" y="27">1</text>
+                <text x="34" y="52">2</text>
+                <text x="34" y="77">3</text>
+                <text x="34" y="102">4</text>
+                <text x="34" y="127">5</text>
+                <text x="34" y="152">6</text>
+                <text x="34" y="177">7</text>
+                <text x="34" y="202">8</text>
+                <text x="34" y="227">9</text>
+                <text x="34" y="252">10</text>
+                <text x="34" y="277">11</text>
+                <text x="34" y="302">12</text>
+              </g>
+            </g>
+
+            <!-- 9. 右側面板區：BZ 蜂鳴器 -->
+            <g transform="translate(1112, 168)">
+              <text x="48" y="-10" text-anchor="middle" fill="#1d4ed8" font-size="12.5" font-weight="bold">BZ (蜂鳴器)</text>
+              <rect x="0" y="0" width="96" height="86" rx="4" fill="#64748b" stroke="#334155" stroke-width="1.5" />
+              <rect x="0" y="24" width="96" height="38" fill="#94a3b8" />
+              <circle cx="48" cy="43" r="24" fill="#64748b" opacity="0.55" />
+              <text x="48" y="47" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">BZ</text>
+            </g>
+
+            <!-- 10. 指示燈 RL2、WL、RL1 -->
+            <g transform="translate(1024, 344)">
+              <rect x="0" y="0" width="68" height="50" rx="3" fill="#18181b" stroke="#334155" />
+              <rect x="10" y="14" width="48" height="22" rx="2" fill="#f8fafc" />
+              <text x="34" y="29" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="bold">RL2</text>
+            </g>
+            <g transform="translate(1126, 344)">
+              <rect x="0" y="0" width="68" height="50" rx="3" fill="#18181b" stroke="#334155" />
+              <rect x="10" y="14" width="48" height="22" rx="2" fill="#f8fafc" />
+              <text x="34" y="29" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="bold">WL</text>
+            </g>
+            <g transform="translate(1228, 344)">
+              <rect x="0" y="0" width="68" height="50" rx="3" fill="#18181b" stroke="#334155" />
+              <rect x="10" y="14" width="48" height="22" rx="2" fill="#f8fafc" />
+              <text x="34" y="29" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="bold">RL1</text>
+            </g>
+
+            <!-- 11. COS2 與 COS1 (嚴格比照 COS.png：深藍灰主體 + 右側淺灰端子條 b, b, a, a) -->
+            <g transform="translate(1038, 486)">
+              <rect x="0" y="0" width="58" height="86" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.2" />
+              <text x="23" y="47" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="bold">COS2</text>
+              <text x="49" y="17" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">b</text>
+              <text x="49" y="37" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">b</text>
+              <text x="49" y="57" text-anchor="middle" fill="#f472b6" font-size="11" font-weight="bold">a</text>
+              <text x="49" y="77" text-anchor="middle" fill="#f472b6" font-size="11" font-weight="bold">a</text>
+              <rect x="58" y="0" width="22" height="86" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" />
+            </g>
+
+            <g transform="translate(1192, 486)">
+              <rect x="0" y="0" width="58" height="86" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.2" />
+              <text x="23" y="47" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="bold">COS1</text>
+              <text x="49" y="17" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">b</text>
+              <text x="49" y="37" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">b</text>
+              <text x="49" y="57" text-anchor="middle" fill="#f472b6" font-size="11" font-weight="bold">a</text>
+              <text x="49" y="77" text-anchor="middle" fill="#f472b6" font-size="11" font-weight="bold">a</text>
+              <rect x="58" y="0" width="22" height="86" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1" />
+            </g>
+
+            <!-- 12. 六角形電極棒座 (E1, E2, E3) -->
+            <g transform="translate(888, 634)">
+              <polygon points="34,0 102,0 136,62 102,124 34,124 0,62" fill="#18181b" stroke="#334155" stroke-width="2" />
+              <text x="68" y="140" text-anchor="middle" fill="#1e293b" font-size="12" font-weight="bold">電極棒座 (E1, E2, E3)</text>
+              <text x="54" y="64" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="bold">E3</text>
+              <text x="54" y="102" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="bold">E2</text>
+              <text x="98" y="84" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="bold">E1</text>
+            </g>
+
+          </g>
+
+          <!-- ==================== 導線渲染圖層 ==================== -->
+          <g id="wiresLayer" filter="url(#wireShadow)"></g>
+
+          <!-- 正在拖曳中的預覽正交避障虛線 -->
+          <path id="previewWire" d="" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" display="none" />
+
+          <!-- ==================== 可互動端子熱點圖層 ==================== -->
+          <g id="terminalsLayer"></g>
+
+          <!-- 浮動游標提示標籤 -->
+          <g id="svgTooltip" pointer-events="none" display="none">
+            <rect id="tooltipBg" x="0" y="0" width="160" height="28" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+            <text id="tooltipText" x="80" y="18" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="bold">MC1 - 1L1</text>
+          </g>
+        </svg>
+      </div>
+    </main>
+
+    <!-- 右側：智慧批改報告與檢修診斷面板 -->
+    <aside id="diagnosticPanel" class="w-full lg:w-96 bg-slate-800 border-t lg:border-t-0 lg:border-l border-slate-700 flex flex-col max-h-[48vh] lg:max-h-none">
+      <div class="p-3.5 border-b border-slate-700 flex items-center justify-between bg-slate-800/90">
+        <h2 class="font-bold text-sm text-white flex items-center gap-2">
+          <span>📋 智慧批改與迴路診斷</span>
+        </h2>
+        <span id="gradeBadge" class="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-300 font-bold">尚未批改</span>
+      </div>
+
+      <div id="diagnosticContent" class="p-3.5 overflow-y-auto flex-1 space-y-3 text-xs">
+        <div id="summaryBanner" class="bg-slate-900/80 border border-slate-700 rounded-lg p-3 text-slate-300 space-y-1.5 leading-relaxed">
+          <p class="font-bold text-amber-400">💡 第五題配線與批改說明：</p>
+          <p>1. <strong class="text-white">圖論連通分量批改</strong>：同一節點內不論並接順序，只要全部連通且無跨節點短路，點擊上方「檢查配線 (批改)」即判定通過。</p>
+          <p>2. 器具板與面板元件（BZ、RL1/RL2、WL、COS1/COS2）須透過 <strong class="text-sky-400">1 ~ 12 號過門端子台</strong> 跨區轉接，兩側將分別進行檢查。</p>
+        </div>
+        <div id="netStatusList" class="space-y-2"></div>
+      </div>
+    </aside>
+
+    <!-- 浮動抽屜：對照電路圖視窗 -->
+    <div id="schematicDrawer" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 md:p-5">
+      <div class="bg-slate-800 border border-slate-600 rounded-xl shadow-2xl w-full max-w-6xl h-[92vh] flex flex-col overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-0.5 rounded">電路圖</span>
+            <h3 class="font-bold text-sm md:text-base text-white">第五題 兩台抽水機交替運轉控制電路圖</h3>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg overflow-hidden">
+              <button id="btnSchemZoomOut" class="px-2.5 py-1.5 hover:bg-slate-700 text-slate-200 font-bold" title="縮小">－</button>
+              <span id="schemZoomLabel" class="px-2 py-1 text-slate-300 font-mono">100%</span>
+              <button id="btnSchemZoomIn" class="px-2.5 py-1.5 hover:bg-slate-700 text-slate-200 font-bold" title="放大">＋</button>
+              <button id="btnSchemReset" class="px-2.5 py-1.5 hover:bg-slate-700 text-amber-300 border-l border-slate-700" title="重置比例與位置">重置</button>
+            </div>
+
+            <button id="btnSchemPanMode" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold flex items-center gap-1 transition" title="拖曳移動電路圖位置">
+              <span>✋ 拖曳檢視</span>
+            </button>
+            <button id="btnSchemDrawMode" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-medium flex items-center gap-1 transition" title="劃線標記">
+              <span>🖍️ 劃線標記</span>
+            </button>
+
+            <div id="schemPenColors" class="hidden flex items-center gap-1 bg-slate-800 px-2 py-1 rounded-lg border border-slate-600">
+              <button data-pen="rgba(239, 68, 68, 0.45)" class="schem-pen-btn w-5 h-5 rounded-full bg-red-500 ring-2 ring-white" title="紅色螢光筆"></button>
+              <button data-pen="rgba(34, 197, 94, 0.45)" class="schem-pen-btn w-5 h-5 rounded-full bg-green-500" title="綠色螢光筆"></button>
+              <button data-pen="rgba(250, 204, 21, 0.55)" class="schem-pen-btn w-5 h-5 rounded-full bg-yellow-400" title="黃色螢光筆"></button>
+              <button id="btnClearSchemCanvas" class="ml-1 px-2 py-0.5 rounded bg-slate-700 hover:bg-rose-700 text-slate-200 text-[11px]">清除筆跡</button>
+            </div>
+
+            <button id="btnCloseSchematic" class="ml-1 text-slate-300 hover:text-white bg-rose-700/80 hover:bg-rose-600 px-3 py-1.5 rounded-lg font-bold transition">
+              ✕ 關閉
+            </button>
+          </div>
+        </div>
+
+        <div id="schemViewport" class="relative flex-1 bg-slate-900 overflow-hidden flex items-center justify-center cursor-grab">
+          <div id="schemStage" class="relative origin-center transition-transform duration-75 shadow-2xl bg-white">
+            <img id="schematicOriginalImg" src="電路圖(5).png" alt="第五題兩台抽水機交替運轉控制電路圖" class="block max-w-none select-none pointer-events-none" draggable="false" />
+            <canvas id="schemMarkCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          </div>
+
+          <div class="absolute bottom-3 left-3 bg-slate-900/85 text-slate-200 text-[11px] px-3 py-1.5 rounded-lg border border-slate-700 pointer-events-none">
+            💡 提示：可使用滑鼠滾輪縮放原圖；切換「🖍️ 劃線標記」可用色筆劃記已接線迴路（筆跡會隨圖片同步縮放移動）。
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 確認清除自訂 Modal -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
+    <div class="bg-slate-800 border border-slate-600 rounded-xl p-5 max-w-sm w-full shadow-2xl space-y-4">
+      <h3 class="text-base font-bold text-white">⚠️ 確認清除所有導線？</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">此操作將清空目前畫布上的所有已連接導線，且無法復原。確定要重新開始配線嗎？</p>
+      <div class="flex justify-end gap-2">
+        <button id="btnCancelClear" class="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium">取消</button>
+        <button id="btnConfirmClear" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">確定清除</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 繪製 MC1+TH-RY1 或 MC2+TH-RY2 組合元件
+     * 重要修正：13NO 與 14NO（紫色標籤 13、14）移至右側黑框內（比照 image_6db55e.png）
+     */
+    function renderContactorBlock(containerId, mcLabel, thLabel, uLabel, vLabel, wLabel) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = `
+        <text x="68" y="-12" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="bold">${mcLabel}</text>
+        <rect x="38" y="0" width="60" height="28" rx="3" fill="#111827" />
+        <text x="53" y="10" text-anchor="middle" fill="#facc15" font-size="8.5" font-weight="bold">A1</text>
+        <text x="83" y="10" text-anchor="middle" fill="#facc15" font-size="8.5" font-weight="bold">A2</text>
+
+        <rect x="0" y="26" width="136" height="162" rx="4" fill="#18181b" />
+        <rect x="18" y="44" width="90" height="126" fill="#e5e7eb" />
+
+        <text x="34" y="60" text-anchor="middle" fill="#65a30d" font-size="9.5" font-weight="bold">1L1</text>
+        <text x="63" y="60" text-anchor="middle" fill="#65a30d" font-size="9.5" font-weight="bold">3L2</text>
+        <text x="92" y="60" text-anchor="middle" fill="#65a30d" font-size="9.5" font-weight="bold">5L3</text>
+
+        <text x="34" y="160" text-anchor="middle" fill="#65a30d" font-size="9.5" font-weight="bold">2T1</text>
+        <text x="63" y="160" text-anchor="middle" fill="#65a30d" font-size="9.5" font-weight="bold">4T2</text>
+        <text x="92" y="160" text-anchor="middle" fill="#65a30d" font-size="9.5" font-weight="bold">6T3</text>
+
+        <!-- 右側黑框內的 13 / 14 輔助常開接點 -->
+        <text x="122" y="64" text-anchor="middle" fill="#a855f7" font-size="9" font-weight="bold">13</text>
+        <text x="122" y="144" text-anchor="middle" fill="#a855f7" font-size="9" font-weight="bold">14</text>
+
+        <rect x="34" y="76" width="58" height="58" rx="2" fill="#f8fafc" stroke="#64748b" />
+        <line x1="63" y1="76" x2="63" y2="134" stroke="#94a3b8" />
+        <line x1="34" y1="105" x2="92" y2="105" stroke="#94a3b8" />
+        <text x="48" y="84" text-anchor="middle" fill="#65a30d" font-size="7.5" font-weight="bold">53NO</text>
+        <text x="77" y="84" text-anchor="middle" fill="#0284c7" font-size="7.5" font-weight="bold">61NC</text>
+        <text x="48" y="132" text-anchor="middle" fill="#65a30d" font-size="7.5" font-weight="bold">54NO</text>
+        <text x="77" y="132" text-anchor="middle" fill="#0284c7" font-size="7.5" font-weight="bold">62NC</text>
+
+        <!-- 下方積熱電驛 TH-RY -->
+        <g transform="translate(8, 192)">
+          <rect x="0" y="0" width="120" height="68" rx="3" fill="#18181b" />
+          <rect x="8" y="6" width="18" height="22" rx="1" fill="#e2e8f0" />
+          <rect x="34" y="6" width="18" height="22" rx="1" fill="#1d4ed8" />
+          <circle cx="72" cy="17" r="9.5" fill="#f8fafc" />
+          <path d="M72 11 V23 M66 17 H78" stroke="#94a3b8" stroke-width="1.5" />
+          <text x="17" y="38" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="bold">98</text>
+          <text x="45" y="38" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="bold">97</text>
+          <text x="73" y="38" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="bold">95</text>
+          <text x="101" y="38" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="bold">96</text>
+          <rect x="12" y="64" width="96" height="24" rx="2" fill="#09090b" />
+          <text x="28" y="80" text-anchor="middle" fill="#facc15" font-size="8" font-weight="bold">${uLabel}</text>
+          <text x="60" y="80" text-anchor="middle" fill="#facc15" font-size="8" font-weight="bold">${vLabel}</text>
+          <text x="92" y="80" text-anchor="middle" fill="#facc15" font-size="8" font-weight="bold">${wLabel}</text>
+        </g>
+        <text x="68" y="294" text-anchor="middle" fill="#1d4ed8" font-size="11.5" font-weight="bold">${thLabel}</text>
+      `;
+    }
+
+    /**
+     * 所有可互動接線端子定義
+     */
+    const TERMINALS = [
+      // 1. MCCB (3P 30A)
+      { id: 'MCCB_R_IN',  label: 'MCCB - 電源側 R', x: 56,  y: 56,  type: 'brass', group: 'power' },
+      { id: 'MCCB_S_IN',  label: 'MCCB - 電源側 S', x: 106, y: 56,  type: 'brass', group: 'power' },
+      { id: 'MCCB_T_IN',  label: 'MCCB - 電源側 T', x: 156, y: 56,  type: 'brass', group: 'power' },
+      { id: 'MCCB_R_OUT', label: 'MCCB - 負載側 R', x: 56,  y: 258, type: 'brass', group: 'power' },
+      { id: 'MCCB_S_OUT', label: 'MCCB - 負載側 S', x: 106, y: 258, type: 'brass', group: 'power' },
+      { id: 'MCCB_T_OUT', label: 'MCCB - 負載側 T', x: 156, y: 258, type: 'brass', group: 'power' },
+
+      // 2. F1, F2 保險絲座
+      { id: 'F1_IN',  label: 'F1 - 上端 (R相進線)',  x: 382, y: 78,  type: 'silver', group: 'control' },
+      { id: 'F1_OUT', label: 'F1 - 下端 (負載側)',   x: 382, y: 218, type: 'silver', group: 'control' },
+      { id: 'F2_IN',  label: 'F2 - 上端 (T相進線)',  x: 422, y: 78,  type: 'silver', group: 'control' },
+      { id: 'F2_OUT', label: 'F2 - 下端 (負載側)',   x: 422, y: 218, type: 'silver', group: 'control' },
+
+      // 3. MR 8腳交替電驛圓座
+      { id: 'MR_6', label: 'MR - 6 (MC1交替輸出)', x: 630, y: 78,  type: 'silver', group: 'control' },
+      { id: 'MR_5', label: 'MR - 5 (MC2交替輸出)', x: 660, y: 78,  type: 'silver', group: 'control' },
+      { id: 'MR_4', label: 'MR - 4 (接點)',        x: 692, y: 78,  type: 'silver', group: 'control' },
+      { id: 'MR_3', label: 'MR - 3 (接點)',        x: 722, y: 78,  type: 'silver', group: 'control' },
+      { id: 'MR_7', label: 'MR - 7 (內部端子)',    x: 630, y: 208, type: 'silver', group: 'control' },
+      { id: 'MR_8', label: 'MR - 8 (共線端)',      x: 660, y: 208, type: 'silver', group: 'control' },
+      { id: 'MR_1', label: 'MR - 1 (交替COM)',     x: 692, y: 208, type: 'silver', group: 'control' },
+      { id: 'MR_2', label: 'MR - 2 (線圈激磁)',    x: 722, y: 208, type: 'silver', group: 'control' },
+
+      // 4. MC1 + TH-RY1 (transform translate(232, 326))
+      { id: 'MC1_A1',  label: 'MC1 - 線圈 A1',        x: 285, y: 346, type: 'brass', group: 'control' },
+      { id: 'MC1_A2',  label: 'MC1 - 線圈 A2',        x: 315, y: 346, type: 'brass', group: 'control' },
+      { id: 'MC1_1L1', label: 'MC1 - 主接點 1L1 (R)', x: 266, y: 368, type: 'brass', group: 'power' },
+      { id: 'MC1_3L2', label: 'MC1 - 主接點 3L2 (S)', x: 295, y: 368, type: 'brass', group: 'power' },
+      { id: 'MC1_5L3', label: 'MC1 - 主接點 5L3 (T)', x: 324, y: 368, type: 'brass', group: 'power' },
+      { id: 'MC1_2T1', label: 'MC1 - 主接點 2T1',     x: 266, y: 472, type: 'brass', group: 'power' },
+      { id: 'MC1_4T2', label: 'MC1 - 主接點 4T2',     x: 295, y: 472, type: 'brass', group: 'power' },
+      { id: 'MC1_6T3', label: 'MC1 - 主接點 6T3',     x: 324, y: 472, type: 'brass', group: 'power' },
+      { id: 'MC1_13',  label: 'MC1 - 13NO (右上)',    x: 354, y: 374, type: 'brass', group: 'control' },
+      { id: 'MC1_14',  label: 'MC1 - 14NO (右下)',    x: 354, y: 482, type: 'brass', group: 'control' },
+      { id: 'MC1_53',  label: 'MC1 - 53NO (上)',      x: 280, y: 416, type: 'brass', group: 'control' },
+      { id: 'MC1_61',  label: 'MC1 - 61NC (互鎖上)',  x: 309, y: 416, type: 'brass', group: 'control' },
+      { id: 'MC1_54',  label: 'MC1 - 54NO (下)',      x: 280, y: 446, type: 'brass', group: 'control' },
+      { id: 'MC1_62',  label: 'MC1 - 62NC (互鎖下)',  x: 309, y: 446, type: 'brass', group: 'control' },
+      { id: 'TH1_98',  label: 'TH-RY1 - 98 (NO)',     x: 257, y: 568, type: 'brass', group: 'control' },
+      { id: 'TH1_97',  label: 'TH-RY1 - 97 (NO警報)', x: 285, y: 568, type: 'brass', group: 'control' },
+      { id: 'TH1_95',  label: 'TH-RY1 - 95 (NC保護)', x: 313, y: 568, type: 'brass', group: 'control' },
+      { id: 'TH1_96',  label: 'TH-RY1 - 96 (NC共線)', x: 341, y: 568, type: 'brass', group: 'control' },
+      { id: 'TH1_U',   label: 'TH-RY1 - 輸出 U1',     x: 268, y: 594, type: 'brass', group: 'power' },
+      { id: 'TH1_V',   label: 'TH-RY1 - 輸出 V1',     x: 300, y: 594, type: 'brass', group: 'power' },
+      { id: 'TH1_W',   label: 'TH-RY1 - 輸出 W1',     x: 332, y: 594, type: 'brass', group: 'power' },
+
+      // 5. MC2 + TH-RY2 (transform translate(388, 326))
+      { id: 'MC2_A1',  label: 'MC2 - 線圈 A1',        x: 441, y: 346, type: 'brass', group: 'control' },
+      { id: 'MC2_A2',  label: 'MC2 - 線圈 A2',        x: 471, y: 346, type: 'brass', group: 'control' },
+      { id: 'MC2_1L1', label: 'MC2 - 主接點 1L1 (R)', x: 422, y: 368, type: 'brass', group: 'power' },
+      { id: 'MC2_3L2', label: 'MC2 - 主接點 3L2 (S)', x: 451, y: 368, type: 'brass', group: 'power' },
+      { id: 'MC2_5L3', label: 'MC2 - 主接點 5L3 (T)', x: 480, y: 368, type: 'brass', group: 'power' },
+      { id: 'MC2_2T1', label: 'MC2 - 主接點 2T1',     x: 422, y: 472, type: 'brass', group: 'power' },
+      { id: 'MC2_4T2', label: 'MC2 - 主接點 4T2',     x: 451, y: 472, type: 'brass', group: 'power' },
+      { id: 'MC2_6T3', label: 'MC2 - 主接點 6T3',     x: 480, y: 472, type: 'brass', group: 'power' },
+      { id: 'MC2_13',  label: 'MC2 - 13NO (右上)',    x: 510, y: 374, type: 'brass', group: 'control' },
+      { id: 'MC2_14',  label: 'MC2 - 14NO (右下)',    x: 510, y: 482, type: 'brass', group: 'control' },
+      { id: 'MC2_53',  label: 'MC2 - 53NO (上)',      x: 436, y: 416, type: 'brass', group: 'control' },
+      { id: 'MC2_61',  label: 'MC2 - 61NC (互鎖上)',  x: 465, y: 416, type: 'brass', group: 'control' },
+      { id: 'MC2_54',  label: 'MC2 - 54NO (下)',      x: 436, y: 446, type: 'brass', group: 'control' },
+      { id: 'MC2_62',  label: 'MC2 - 62NC (互鎖下)',  x: 465, y: 446, type: 'brass', group: 'control' },
+      { id: 'TH2_98',  label: 'TH-RY2 - 98 (NO)',     x: 413, y: 568, type: 'brass', group: 'control' },
+      { id: 'TH2_97',  label: 'TH-RY2 - 97 (NO警報)', x: 441, y: 568, type: 'brass', group: 'control' },
+      { id: 'TH2_95',  label: 'TH-RY2 - 95 (NC保護)', x: 469, y: 568, type: 'brass', group: 'control' },
+      { id: 'TH2_96',  label: 'TH-RY2 - 96 (NC共線)', x: 497, y: 568, type: 'brass', group: 'control' },
+      { id: 'TH2_U',   label: 'TH-RY2 - 輸出 U2',     x: 424, y: 594, type: 'brass', group: 'power' },
+      { id: 'TH2_V',   label: 'TH-RY2 - 輸出 V2',     x: 456, y: 594, type: 'brass', group: 'power' },
+      { id: 'TH2_W',   label: 'TH-RY2 - 輸出 W2',     x: 488, y: 594, type: 'brass', group: 'power' },
+
+      // 6. FS 液面控制電驛 8P 端子台 (transform translate(546, 562))
+      { id: 'FS_S0', label: 'FS - S0 (電源)',        x: 567, y: 576, type: 'silver', group: 'control' },
+      { id: 'FS_S2', label: 'FS - S2 (電源)',        x: 592, y: 576, type: 'silver', group: 'control' },
+      { id: 'FS_Tc', label: 'FS - Tc (接點COM)',     x: 617, y: 576, type: 'silver', group: 'control' },
+      { id: 'FS_Tb', label: 'FS - Tb (接點NC)',      x: 642, y: 576, type: 'silver', group: 'control' },
+      { id: 'FS_Ta', label: 'FS - Ta (接點NO)',      x: 667, y: 576, type: 'silver', group: 'control' },
+      { id: 'FS_E1', label: 'FS - E1 (高水位電極)',  x: 692, y: 576, type: 'silver', group: 'control' },
+      { id: 'FS_E2', label: 'FS - E2 (低水位電極)',  x: 717, y: 576, type: 'silver', group: 'control' },
+      { id: 'FS_E3', label: 'FS - E3 (共點/最長)',   x: 742, y: 576, type: 'silver', group: 'control' },
+      // 7. 接地銅板 (4孔) 與箱體接地
+      { id: 'GND_BUS_1', label: '接地銅板 - 1 (外接保留)', x: 64,  y: 723, type: 'brass', group: 'ground' },
+      { id: 'GND_BUS_2', label: '接地銅板 - 2',           x: 88,  y: 723, type: 'brass', group: 'ground' },
+      { id: 'GND_BUS_3', label: '接地銅板 - 3',           x: 112, y: 723, type: 'brass', group: 'ground' },
+      { id: 'GND_BUS_4', label: '接地銅板 - 4',           x: 136, y: 723, type: 'brass', group: 'ground' },
+      { id: 'CHASSIS_GND', label: '箱體接地',               x: 208, y: 722, type: 'silver', group: 'ground' },
+
+      // 8. TB1 & TB2 (U1, V1, W1, PE / U2, V2, W2, PE)
+      { id: 'TB1_U1', label: 'TB1 - U1', x: 257, y: 722, type: 'brass', group: 'power' },
+      { id: 'TB1_V1', label: 'TB1 - V1', x: 286, y: 722, type: 'brass', group: 'power' },
+      { id: 'TB1_W1', label: 'TB1 - W1', x: 315, y: 722, type: 'brass', group: 'power' },
+      { id: 'TB1_PE', label: 'TB1 - PE', x: 344, y: 722, type: 'brass', group: 'ground' },
+
+      { id: 'TB2_U2', label: 'TB2 - U2', x: 413, y: 722, type: 'brass', group: 'power' },
+      { id: 'TB2_V2', label: 'TB2 - V2', x: 442, y: 722, type: 'brass', group: 'power' },
+      { id: 'TB2_W2', label: 'TB2 - W2', x: 471, y: 722, type: 'brass', group: 'power' },
+      { id: 'TB2_PE', label: 'TB2 - PE', x: 500, y: 722, type: 'brass', group: 'ground' },
+
+      // 9. 12P 過門端子台 (TB_1 ~ TB_12)
+      ...Array.from({ length: 12 }, (_, idx) => {
+        const n = idx + 1;
+        const y = 246 + idx * 25;
+        return [
+          { id: `TB_${n}_L`, label: `過門端子${n}(器具板側)`, x: 904, y, type: 'brass', group: 'control' },
+          { id: `TB_${n}_R`, label: `過門端子${n}(面板側)`,   x: 940, y, type: 'brass', group: 'control' }
+        ];
+      }).flat(),
+
+      // 10. 蜂鳴器 BZ
+      { id: 'BZ_1', label: 'BZ (蜂鳴器) - 控制端', x: 1126, y: 211, type: 'silver', group: 'control' },
+      { id: 'BZ_2', label: 'BZ (蜂鳴器) - 共線端', x: 1194, y: 211, type: 'silver', group: 'control' },
+
+      // 11. 指示燈 RL2, WL, RL1
+      { id: 'RL2_1', label: 'RL2 (NO.2運轉燈) - 控制端', x: 1042, y: 404, type: 'silver', group: 'control' },
+      { id: 'RL2_2', label: 'RL2 (NO.2運轉燈) - 共線端', x: 1074, y: 404, type: 'silver', group: 'control' },
+      { id: 'WL_1',  label: 'WL (電源燈) - 控制端',      x: 1144, y: 404, type: 'silver', group: 'control' },
+      { id: 'WL_2',  label: 'WL (電源燈) - 共線端',      x: 1176, y: 404, type: 'silver', group: 'control' },
+      { id: 'RL1_1', label: 'RL1 (NO.1運轉燈) - 控制端', x: 1246, y: 404, type: 'silver', group: 'control' },
+      { id: 'RL1_2', label: 'RL1 (NO.1運轉燈) - 共線端', x: 1278, y: 404, type: 'silver', group: 'control' },
+
+      // 12. COS2 與 COS1 (右側淺灰端子條 b, b, a, a)
+      { id: 'COS2_B1', label: 'COS2 - b (上)', x: 1107, y: 499, type: 'silver', group: 'control' },
+      { id: 'COS2_B2', label: 'COS2 - b (下)', x: 1107, y: 519, type: 'silver', group: 'control' },
+      { id: 'COS2_A1', label: 'COS2 - a (上)', x: 1107, y: 539, type: 'silver', group: 'control' },
+      { id: 'COS2_A2', label: 'COS2 - a (下)', x: 1107, y: 559, type: 'silver', group: 'control' },
+
+      { id: 'COS1_B1', label: 'COS1 - b (上)', x: 1261, y: 499, type: 'silver', group: 'control' },
+      { id: 'COS1_B2', label: 'COS1 - b (下)', x: 1261, y: 519, type: 'silver', group: 'control' },
+      { id: 'COS1_A1', label: 'COS1 - a (上)', x: 1261, y: 539, type: 'silver', group: 'control' },
+      { id: 'COS1_A2', label: 'COS1 - a (下)', x: 1261, y: 559, type: 'silver', group: 'control' },
+
+      // 13. 六角形電極棒座 E1, E2, E3 (transform translate(888, 634))
+      { id: 'E3', label: '電極棒 E3 (共點/最長)', x: 942, y: 678, type: 'silver', group: 'control' },
+      { id: 'E2', label: '電極棒 E2 (低水位)',    x: 942, y: 718, type: 'silver', group: 'control' },
+      { id: 'E1', label: '電極棒 E1 (高水位)',    x: 986, y: 698, type: 'silver', group: 'control' }
+    ];
+
+    const TERMINAL_MAP = Object.fromEntries(TERMINALS.map(t => [t.id, t]));
+
+    const INTERNAL_SHORTS = [
+      ...Array.from({ length: 12 }, (_, idx) => [`TB_${idx + 1}_L`, `TB_${idx + 1}_R`]),
+      ['GND_BUS_1', 'GND_BUS_2'],
+      ['GND_BUS_2', 'GND_BUS_3'],
+      ['GND_BUS_3', 'GND_BUS_4']
+    ];
+
+    const GROUND_COPPER_IDS = ['GND_BUS_2', 'GND_BUS_3', 'GND_BUS_4'];
+
+    /**
+     * 第五題標準等電位節點網表（依最新規格精準更新）
+     */
+    const REQUIRED_NETS = [
+      // --- 階段 1：主電路與接地 ---
+      {
+        id: 'NET_MAIN_R',
+        name: '主線路 R 相：MCCB(下R) → MC1(1L1)、MC2(1L1)、F1(上)',
+        stage: 1,
+        color: '#ef4444',
+        nodes: ['MCCB_R_OUT', 'MC1_1L1', 'MC2_1L1', 'F1_IN'],
+        demoWires: [['MCCB_R_OUT', 'MC1_1L1'], ['MC1_1L1', 'MC2_1L1'], ['MCCB_R_OUT', 'F1_IN']]
+      },
+      {
+        id: 'NET_MAIN_S',
+        name: '主線路 S 相：MCCB(下S) → MC1(3L2)、MC2(3L2)',
+        stage: 1,
+        color: '#f8fafc',
+        nodes: ['MCCB_S_OUT', 'MC1_3L2', 'MC2_3L2'],
+        demoWires: [['MCCB_S_OUT', 'MC1_3L2'], ['MC1_3L2', 'MC2_3L2']]
+      },
+      {
+        id: 'NET_MAIN_T',
+        name: '主線路 T 相：MCCB(下T) → MC1(5L3)、MC2(5L3)、F2(上)',
+        stage: 1,
+        color: '#1e293b',
+        nodes: ['MCCB_T_OUT', 'MC1_5L3', 'MC2_5L3', 'F2_IN'],
+        demoWires: [['MCCB_T_OUT', 'MC1_5L3'], ['MC1_5L3', 'MC2_5L3'], ['MCCB_T_OUT', 'F2_IN']]
+      },
+      {
+        id: 'NET_M1_U',
+        name: '抽水機1 U1：TH-RY1(U1) → TB1(U1)',
+        stage: 1,
+        color: '#ef4444',
+        nodes: ['TH1_U', 'TB1_U1'],
+        demoWires: [['TH1_U', 'TB1_U1']]
+      },
+      {
+        id: 'NET_M1_V',
+        name: '抽水機1 V1：TH-RY1(V1) → TB1(V1)',
+        stage: 1,
+        color: '#f8fafc',
+        nodes: ['TH1_V', 'TB1_V1'],
+        demoWires: [['TH1_V', 'TB1_V1']]
+      },
+      {
+        id: 'NET_M1_W',
+        name: '抽水機1 W1：TH-RY1(W1) → TB1(W1)',
+        stage: 1,
+        color: '#1e293b',
+        nodes: ['TH1_W', 'TB1_W1'],
+        demoWires: [['TH1_W', 'TB1_W1']]
+      },
+      {
+        id: 'NET_M2_U',
+        name: '抽水機2 U2：TH-RY2(U2) → TB2(U2)',
+        stage: 1,
+        color: '#ef4444',
+        nodes: ['TH2_U', 'TB2_U2'],
+        demoWires: [['TH2_U', 'TB2_U2']]
+      },
+      {
+        id: 'NET_M2_V',
+        name: '抽水機2 V2：TH-RY2(V2) → TB2(V2)',
+        stage: 1,
+        color: '#f8fafc',
+        nodes: ['TH2_V', 'TB2_V2'],
+        demoWires: [['TH2_V', 'TB2_V2']]
+      },
+      {
+        id: 'NET_M2_W',
+        name: '抽水機2 W2：TH-RY2(W2) → TB2(W2)',
+        stage: 1,
+        color: '#1e293b',
+        nodes: ['TH2_W', 'TB2_W2'],
+        demoWires: [['TH2_W', 'TB2_W2']]
+      },
+      {
+        id: 'NET_GROUND',
+        name: '接地保護 (PE)：箱體接地 & TB1-PE & TB2-PE & 接地銅板(2、3、4)任三點',
+        stage: 1,
+        color: '#22c55e',
+        nodes: ['CHASSIS_GND', 'TB1_PE', 'TB2_PE', 'GND_BUS_2', 'GND_BUS_3', 'GND_BUS_4'],
+        demoWires: [
+          ['CHASSIS_GND', 'GND_BUS_2'],
+          ['TB1_PE', 'GND_BUS_3'],
+          ['TB2_PE', 'GND_BUS_4']
+        ]
+      },
+
+      // --- 階段 2：控制電源與過門端子共點 ---
+      {
+        id: 'NET_CTRL_L1',
+        name: 'F1負載側共點',
+        errorSignature: 'F1(下)&FS(S0)&FS(Tc)&過門端子1(器具板側)',
+        stage: 2,
+        color: '#facc15',
+        nodes: ['F1_OUT', 'FS_S0', 'FS_Tc', 'TB_1_L'],
+        demoWires: [['F1_OUT', 'FS_S0'], ['FS_S0', 'FS_Tc'], ['FS_Tc', 'TB_1_L']]
+      },
+      {
+        id: 'NET_CTRL_L1_PANEL',
+        name: '[面板側]F1負載側共點',
+        errorSignature: '過門端子1(面板側)&WL(控制端)&BZ(控制端)',
+        stage: 2,
+        color: '#facc15',
+        nodes: ['TB_1_R', 'WL_1', 'BZ_1'],
+        demoWires: [['TB_1_R', 'WL_1'], ['WL_1', 'BZ_1']]
+      },
+      {
+        id: 'NET_CTRL_L2',
+        name: 'F2負載側共點',
+        errorSignature: 'F2(下)&FS(S2)&MR(7)&TH1(96,98)&TH2(96,98)&過門端子2(器具板側)',
+        stage: 2,
+        color: '#facc15',
+        nodes: ['F2_OUT', 'FS_S2', 'MR_7', 'TH1_96', 'TH1_98', 'TH2_96', 'TH2_98', 'TB_2_L'],
+        demoWires: [
+          ['F2_OUT', 'FS_S2'],
+          ['FS_S2', 'MR_7'],
+          ['MR_7', 'TH1_96'],
+          ['TH1_96', 'TH1_98'],
+          ['TH1_98', 'TH2_96'],
+          ['TH2_96', 'TH2_98'],
+          ['TH2_98', 'TB_2_L']
+        ]
+      },
+      {
+        id: 'NET_CTRL_L2_PANEL',
+        name: '[面板側]F2負載側共點',
+        errorSignature: '過門端子2(面板側)&WL(共線端)',
+        stage: 2,
+        color: '#facc15',
+        nodes: ['TB_2_R', 'WL_2'],
+        demoWires: [['TB_2_R', 'WL_2']]
+      },
+      {
+        id: 'NET_FS_TA_MR',
+        name: '高水位啟動與交替',
+        errorSignature: 'FS(Ta)&MR(2)',
+        stage: 3,
+        color: '#facc15',
+        nodes: ['FS_Ta', 'MR_2'],
+        demoWires: [['FS_Ta', 'MR_2']]
+      },
+
+      // --- 階段 3：蜂鳴器警報、電極棒感測與水位/交替邏輯 ---
+      {
+        id: 'NET_BZ_ALARM',
+        name: '蜂鳴器警報',
+        errorSignature: 'TH1(97)&TH2(97)&過門端子3(器具板側)',
+        stage: 3,
+        color: '#facc15',
+        nodes: ['TH1_97', 'TH2_97', 'TB_3_L'],
+        demoWires: [['TH1_97', 'TH2_97'], ['TH2_97', 'TB_3_L']]
+      },
+      {
+        id: 'NET_BZ_ALARM_PANEL',
+        name: '[面板側]蜂鳴器警報',
+        errorSignature: '過門端子3(面板側)&BZ(共線端)',
+        stage: 3,
+        color: '#facc15',
+        nodes: ['TB_3_R', 'BZ_2'],
+        demoWires: [['TB_3_R', 'BZ_2']]
+      },
+      {
+        id: 'NET_E1',
+        name: '電極棒 E1 感測線：FS(E1) → 電極棒(E1)',
+        stage: 3,
+        color: '#38bdf8',
+        nodes: ['FS_E1', 'E1'],
+        demoWires: [['FS_E1', 'E1']]
+      },
+      {
+        id: 'NET_E2',
+        name: '電極棒 E2 感測線：FS(E2) → 電極棒(E2)',
+        stage: 3,
+        color: '#38bdf8',
+        nodes: ['FS_E2', 'E2'],
+        demoWires: [['FS_E2', 'E2']]
+      },
+      {
+        id: 'NET_E3',
+        name: '電極棒 E3 感測線：FS(E3) → 電極棒(E3)',
+        stage: 3,
+        color: '#38bdf8',
+        nodes: ['FS_E3', 'E3'],
+        demoWires: [['FS_E3', 'E3']]
+      },
+      {
+        id: 'NET_RUN_PAUSE',
+        name: '運轉暫停',
+        errorSignature: 'FS(Tb)&過門端子4(器具板側)',
+        stage: 3,
+        color: '#facc15',
+        nodes: ['FS_Tb', 'TB_4_L'],
+        demoWires: [['FS_Tb', 'TB_4_L']]
+      },
+      {
+        id: 'NET_RUN_PAUSE_PANEL',
+        name: '[面板側]運轉暫停',
+        errorSignature: '過門端子4(面板側)&COS1-b(上)&COS1-a(上)',
+        stage: 3,
+        color: '#facc15',
+        nodes: ['TB_4_R', 'COS1_B1', 'COS1_A1'],
+        demoWires: [['TB_4_R', 'COS1_B1'], ['COS1_B1', 'COS1_A1']]
+      },
+      {
+        id: 'NET_COS1_AUTO_PANEL',
+        name: 'COS1自動切換',
+        errorSignature: 'COS1-a(下)&過門端子5(面板側)',
+        stage: 3,
+        color: '#facc15',
+        nodes: ['COS1_A2', 'TB_5_R'],
+        demoWires: [['COS1_A2', 'TB_5_R']]
+      },
+      {
+        id: 'NET_COS1_AUTO_BOARD',
+        name: 'COS1自動切換',
+        errorSignature: '過門端子5(器具板側)&MR(1)',
+        stage: 3,
+        color: '#facc15',
+        nodes: ['TB_5_L', 'MR_1'],
+        demoWires: [['TB_5_L', 'MR_1']]
+      },
+      {
+        id: 'NET_COS1_MANUAL',
+        name: 'COS1手動',
+        errorSignature: 'COS1-b(下)&COS2-b(上)&COS2-a(上)',
+        stage: 3,
+        color: '#facc15',
+        nodes: ['COS1_B2', 'COS2_B1', 'COS2_A1'],
+        demoWires: [['COS1_B2', 'COS2_B1'], ['COS2_B1', 'COS2_A1']]
+      },
+
+      // --- 階段 4：交替輸出、抽水機線圈與燈號、過載保護 ---
+      {
+        id: 'NET_COS2_A_PANEL',
+        name: '[面板側]COS2 A側',
+        errorSignature: '過門端子6(面板側)&COS2-b(下)',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_6_R', 'COS2_B2'],
+        demoWires: [['TB_6_R', 'COS2_B2']]
+      },
+      {
+        id: 'NET_COS2_ALT',
+        name: '交替輸出1',
+        errorSignature: '過門端子6(器具板側)&MR(3)&MC2(61)',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_6_L', 'MR_3', 'MC2_61'],
+        demoWires: [['TB_6_L', 'MR_3'], ['MR_3', 'MC2_61']]
+      },
+      {
+        id: 'NET_MC1_DRIVE',
+        name: '抽水機1線圈與燈號',
+        errorSignature: '過門端子7(器具板側)&MC2(62)&MC1(A1)',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_7_L', 'MC2_62', 'MC1_A1'],
+        demoWires: [['TB_7_L', 'MC2_62'], ['MC2_62', 'MC1_A1']]
+      },
+      {
+        id: 'NET_RL1_PANEL',
+        name: '[面板側]RL1運轉燈',
+        errorSignature: '過門端子7(面板側)&RL1(控制端)',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_7_R', 'RL1_1'],
+        demoWires: [['TB_7_R', 'RL1_1']]
+      },
+      {
+        id: 'NET_TH1_PROT',
+        name: 'MC1過載保護',
+        errorSignature: 'MC1(A2)&TH1(95)&過門端子8(器具板側)',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['MC1_A2', 'TH1_95', 'TB_8_L'],
+        demoWires: [['MC1_A2', 'TH1_95'], ['TH1_95', 'TB_8_L']]
+      },
+      {
+        id: 'NET_TH1_PROT_PANEL',
+        name: '[面板側]MC1過載保護',
+        errorSignature: '過門端子8(面板側)&RL1(共線端)',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_8_R', 'RL1_2'],
+        demoWires: [['TB_8_R', 'RL1_2']]
+      },
+      {
+        id: 'NET_COS2_B_PANEL',
+        name: '[面板側]COS2 B側',
+        errorSignature: '過門端子9(面板側)&COS2-a(下)',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_9_R', 'COS2_A2'],
+        demoWires: [['TB_9_R', 'COS2_A2']]
+      },
+      {
+        id: 'NET_COS2_B_ALT',
+        name: '交替輸出2',
+        errorSignature: '過門端子9(器具板側)&MR(4)&MC1(61)',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_9_L', 'MR_4', 'MC1_61'],
+        demoWires: [['TB_9_L', 'MR_4'], ['MR_4', 'MC1_61']]
+      },
+      {
+        id: 'NET_MC2_DRIVE',
+        name: '抽水機2線圈與燈號',
+        errorSignature: '過門端子10(器具板側)&MC1(62)&MC2(A1)',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_10_L', 'MC1_62', 'MC2_A1'],
+        demoWires: [['TB_10_L', 'MC1_62'], ['MC1_62', 'MC2_A1']]
+      },
+      {
+        id: 'NET_RL2_PANEL',
+        name: '[面板側]RL2運轉燈',
+        errorSignature: '過門端子10(面板側)&RL2(控制端)',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_10_R', 'RL2_1'],
+        demoWires: [['TB_10_R', 'RL2_1']]
+      },
+      {
+        id: 'NET_TH2_PROT',
+        name: 'MC2過載保護',
+        errorSignature: 'MC2(A2)&TH2(95)&過門端子11(器具板側)',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['MC2_A2', 'TH2_95', 'TB_11_L'],
+        demoWires: [['MC2_A2', 'TH2_95'], ['TH2_95', 'TB_11_L']]
+      },
+      {
+        id: 'NET_TH2_PROT_PANEL',
+        name: '[面板側]MC2過載保護',
+        errorSignature: '過門端子11(面板側)&RL2(共線端)',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_11_R', 'RL2_2'],
+        demoWires: [['TB_11_R', 'RL2_2']]
+      }
+    ];
+
+    const SIDE_CHECK_NET_IDS = new Set([
+      'NET_CTRL_L1', 'NET_CTRL_L1_PANEL',
+      'NET_CTRL_L2', 'NET_CTRL_L2_PANEL',
+      'NET_BZ_ALARM', 'NET_BZ_ALARM_PANEL',
+      'NET_RUN_PAUSE', 'NET_RUN_PAUSE_PANEL',
+      'NET_COS1_AUTO_PANEL', 'NET_COS1_AUTO_BOARD',
+      'NET_COS2_A_PANEL', 'NET_COS2_ALT',
+      'NET_MC1_DRIVE', 'NET_RL1_PANEL',
+      'NET_TH1_PROT', 'NET_TH1_PROT_PANEL',
+      'NET_COS2_B_PANEL', 'NET_COS2_B_ALT',
+      'NET_MC2_DRIVE', 'NET_RL2_PANEL',
+      'NET_TH2_PROT', 'NET_TH2_PROT_PANEL'
+    ]);
+
+    const EQUIVALENT_GROUPS = [
+      ['F1_OUT', 'FS_S0', 'FS_Tc', 'TB_1_L', 'TB_1_R', 'WL_1', 'BZ_1'],
+      ['F2_OUT', 'FS_S2', 'MR_7', 'TH1_96', 'TH1_98', 'TH2_96', 'TH2_98', 'TB_2_L', 'TB_2_R', 'WL_2'],
+      ['TH1_97', 'TH2_97', 'TB_3_L', 'TB_3_R', 'BZ_2'],
+      ['FS_Tb', 'TB_4_L', 'TB_4_R', 'COS1_B1', 'COS1_A1'],
+      ['COS1_A2', 'TB_5_R', 'TB_5_L', 'MR_1'],
+      ['TB_6_R', 'COS2_B2', 'TB_6_L', 'MR_3', 'MC2_61'],
+      ['TB_7_L', 'MC2_62', 'MC1_A1', 'TB_7_R', 'RL1_1'],
+      ['MC1_A2', 'TH1_95', 'TB_8_L', 'TB_8_R', 'RL1_2'],
+      ['TB_9_R', 'COS2_A2', 'TB_9_L', 'MR_4', 'MC1_61'],
+      ['TB_10_L', 'MC1_62', 'MC2_A1', 'TB_10_R', 'RL2_1'],
+      ['MC2_A2', 'TH2_95', 'TB_11_L', 'TB_11_R', 'RL2_2'],
+      ['CHASSIS_GND', 'TB1_PE', 'TB2_PE', 'GND_BUS_1', 'GND_BUS_2', 'GND_BUS_3', 'GND_BUS_4']
+    ];
+
+    // 狀態變數
+    let wires = [];
+    let selectedTerminalId = null;
+    let selectedColorMode = 'auto';
+    let errorTerminalIds = new Set();
+
+    const svg = document.getElementById('wiringSvg');
+    const terminalsLayer = document.getElementById('terminalsLayer');
+    const wiresLayer = document.getElementById('wiresLayer');
+    const previewWire = document.getElementById('previewWire');
+    const svgTooltip = document.getElementById('svgTooltip');
+    const tooltipBg = document.getElementById('tooltipBg');
+    const tooltipText = document.getElementById('tooltipText');
+
+    // A* 避障矩形定義（絕不跨越元件本體）
+    const OBSTACLE_BOXES = [
+      { x: 24,  y: 34,  w: 164, h: 248 }, // MCCB
+      { x: 360, y: 60,  w: 84,  h: 176 }, // F1, F2
+      { x: 610, y: 60,  w: 132, h: 166 }, // MR
+      { x: 230, y: 324, w: 140, h: 288 }, // MC1 + TH-RY1
+      { x: 386, y: 324, w: 140, h: 288 }, // MC2 + TH-RY2
+      { x: 544, y: 314, w: 218, h: 312 }, // FS + 8P terminal
+      { x: 24,  y: 702, w: 164, h: 70  }, // GND bus
+      { x: 194, y: 706, w: 28,  h: 34  }, // Chassis ground
+      { x: 230, y: 704, w: 140, h: 68  }, // TB1
+      { x: 386, y: 704, w: 140, h: 68  }, // TB2
+      { x: 886, y: 222, w: 72,  h: 334 }, // Door TB
+      { x: 1110,y: 166, w: 100, h: 90  }, // BZ
+      { x: 1022,y: 342, w: 72,  h: 54  }, // RL2
+      { x: 1124,y: 342, w: 72,  h: 54  }, // WL
+      { x: 1226,y: 342, w: 72,  h: 54  }, // RL1
+      { x: 1036,y: 484, w: 84,  h: 90  }, // COS2
+      { x: 1190,y: 484, w: 84,  h: 90  }, // COS1
+      { x: 886, y: 632, w: 140, h: 128 }  // Electrode E1-E3
+    ];
+
+    const GRID_STEP = 10;
+    const GRID_COLS = Math.ceil(1360 / GRID_STEP) + 1;
+    const GRID_ROWS = Math.ceil(800 / GRID_STEP) + 1;
+
+    const STATIC_BLOCKED_GRID = (() => {
+      const grid = Array.from({ length: GRID_ROWS }, () => new Uint8Array(GRID_COLS));
+      for (let r = 0; r < GRID_ROWS; r++) {
+        const y = r * GRID_STEP;
+        for (let c = 0; c < GRID_COLS; c++) {
+          const x = c * GRID_STEP;
+          if (x < 10 || x > 1350 || y < 10 || y > 790) {
+            grid[r][c] = 1;
+            continue;
+          }
+          for (const b of OBSTACLE_BOXES) {
+            if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) {
+              grid[r][c] = 1;
+              break;
+            }
+          }
+        }
+      }
+      return grid;
+    })();
+
+    function isInDuctCorridor(x, y) {
+      if (x >= 214 && x <= 850 && y >= 34 && y <= 54) return true;
+      if (x >= 214 && x <= 236 && y >= 34 && y <= 284) return true;
+      if (x >= 214 && x <= 850 && y >= 264 && y <= 286) return true;
+      if (x >= 830 && x <= 852 && y >= 34 && y <= 660) return true;
+      if (x >= 240 && x <= 852 && y >= 638 && y <= 660) return true;
+      if (x >= 82 && x <= 532 && y >= 686 && y <= 704) return true;
+      return false;
+    }
+
+    /**
+     * 檢查線段是否與障礙物矩形相交（含微小容差），用於驗證兩點間是否可直連避障
+     */
+    function segmentHitsObstacle(x1, y1, x2, y2, pad = 2) {
+      const minX = Math.min(x1, x2);
+      const maxX = Math.max(x1, x2);
+      const minY = Math.min(y1, y2);
+      const maxY = Math.max(y1, y2);
+      for (const b of OBSTACLE_BOXES) {
+        const bx1 = b.x - pad;
+        const bx2 = b.x + b.w + pad;
+        const by1 = b.y - pad;
+        const by2 = b.y + b.h + pad;
+        if (maxX >= bx1 && minX <= bx2 && maxY >= by1 && minY <= by2) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function getTerminalExitPlan(tid, x, y, trackOffset = 0) {
+      const snap = (v) => Math.round(v / GRID_STEP) * GRID_STEP;
+      const clampX = (v) => Math.max(20, Math.min(1340, snap(v)));
+      const clampY = (v) => Math.max(20, Math.min(780, snap(v)));
+
+      if (!tid) {
+        return {
+          points: [],
+          gx: Math.max(1, Math.min(GRID_COLS - 2, Math.round(x / GRID_STEP))),
+          gy: Math.max(1, Math.min(GRID_ROWS - 2, Math.round(y / GRID_STEP)))
+        };
+      }
+
+      let exitPts = [];
+      let gx = Math.round(x / GRID_STEP);
+      let gy = Math.round(y / GRID_STEP);
+
+      // 修正 1：COS1_A2 (COS1-a(下)) 嚴格繞行右側/下方走廊 (x >= 1280, y >= 590)，避免穿過 COS1/COS2/RL/WL/過門端子台
+      if (tid === 'COS1_A2') {
+        const ex = clampX(1310 + trackOffset);
+        const ey = clampY(600 + trackOffset);
+        exitPts = [{ x: ex, y }, { x: ex, y: ey }];
+        gx = Math.round(ex / GRID_STEP);
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid === 'TB_5_R') {
+        const ex = clampX(990 + trackOffset);
+        exitPts = [{ x: ex, y }];
+        gx = Math.round(ex / GRID_STEP);
+      } else if (tid === 'MC1_62') {
+        // 修正 2：MC1_62 經右側/下方安全走廊出線，避免跨越 MC1/MC2/FS 本體
+        const ex = clampX(376 + trackOffset);
+        const ey = clampY(640 + trackOffset);
+        exitPts = [{ x: ex, y }, { x: ex, y: ey }];
+        gx = Math.round(ex / GRID_STEP);
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid === 'TB_10_L') {
+        const ex = clampX(840 + trackOffset);
+        exitPts = [{ x: ex, y }];
+        gx = Math.round(ex / GRID_STEP);
+      } else if (tid.startsWith('MCCB_')) {
+        const ey = y < 150 ? 20 : 300;
+        exitPts = [{ x, y: ey }];
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid.startsWith('F1_') || tid.startsWith('F2_')) {
+        const ey = y < 150 ? clampY(40 + trackOffset) : clampY(270 + trackOffset);
+        exitPts = [{ x, y: ey }];
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid.startsWith('MR_')) {
+        const ey = y < 140 ? clampY(40 + trackOffset) : clampY(270 + trackOffset);
+        exitPts = [{ x, y: ey }];
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid === 'MC1_61' || tid === 'MC1_62' || tid === 'MC2_61' || tid === 'MC2_62') {
+        const ex = clampX(x + 68 + trackOffset);
+        exitPts = [{ x: ex, y }];
+        gx = Math.round(ex / GRID_STEP);
+      } else if (tid.startsWith('MC1_') || tid.startsWith('MC2_')) {
+        const ey = y < 440 ? clampY(300 + trackOffset) : clampY(640 + trackOffset);
+        exitPts = [{ x, y: ey }];
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid.startsWith('TH1_') || tid.startsWith('TH2_')) {
+        const ey = clampY(650 + trackOffset);
+        exitPts = [{ x, y: ey }];
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid.startsWith('FS_')) {
+        const ey = clampY(650 + trackOffset);
+        exitPts = [{ x, y: ey }];
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid.startsWith('TB1_') || tid.startsWith('TB2_') || tid.startsWith('GND_BUS_') || tid === 'CHASSIS_GND') {
+        const ey = 690;
+        exitPts = [{ x, y: ey }];
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid.endsWith('_L')) {
+        const ex = clampX(840 + trackOffset);
+        exitPts = [{ x: ex, y }];
+        gx = Math.round(ex / GRID_STEP);
+      } else if (tid.endsWith('_R')) {
+        const ex = clampX(980 + trackOffset);
+        exitPts = [{ x: ex, y }];
+        gx = Math.round(ex / GRID_STEP);
+      } else if (tid === 'E1' || tid === 'E2' || tid === 'E3') {
+        const ex = clampX(840 + trackOffset);
+        exitPts = [{ x: ex, y }];
+        gx = Math.round(ex / GRID_STEP);
+      } else if (tid.startsWith('BZ_')) {
+        const ey = clampY(280 + trackOffset);
+        exitPts = [{ x, y: ey }];
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid.startsWith('RL') || tid.startsWith('WL')) {
+        const ey = clampY(440 + trackOffset);
+        exitPts = [{ x, y: ey }];
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid.startsWith('COS')) {
+        const ex = clampX(x + 30 + trackOffset);
+        exitPts = [{ x: ex, y }];
+        gx = Math.round(ex / GRID_STEP);
+      }
+
+      gx = Math.max(1, Math.min(GRID_COLS - 2, gx));
+      gy = Math.max(1, Math.min(GRID_ROWS - 2, gy));
+      return { points: exitPts, gx, gy };
+    }
+
+    function routeOrthogonalPath(x1, y1, x2, y2, fromId, toId, wireIndex = 0) {
+      const offsetPattern = [0, -10, 10, 0, -10];
+      const trackOffset = offsetPattern[wireIndex % offsetPattern.length];
+
+      const pairSet = new Set([fromId, toId]);
+      // 修正 1：COS1_A2 <-> TB_5_R 走右側/下方走廊繞行至過門端子走廊
+      if (pairSet.has('COS1_A2') && pairSet.has('TB_5_R')) {
+        const cosPt = TERMINAL_MAP['COS1_A2'];
+        const tbPt = TERMINAL_MAP['TB_5_R'];
+        const laneY = 600 + trackOffset;
+        const rightX = 1310 + trackOffset;
+        const midX = 990 + trackOffset;
+        const pts = [
+          { x: cosPt.x, y: cosPt.y },
+          { x: rightX, y: cosPt.y },
+          { x: rightX, y: laneY },
+          { x: midX, y: laneY },
+          { x: midX, y: tbPt.y },
+          { x: tbPt.x, y: tbPt.y }
+        ];
+        return simplifyOrthogonalPoints(pts);
+      }
+
+      // 修正 2：TB_10_L <-> MC1_62 走下方安全走廊避開 MC1/MC2/FS 本體
+      if (pairSet.has('TB_10_L') && pairSet.has('MC1_62')) {
+        const tbPt = TERMINAL_MAP['TB_10_L'];
+        const mcPt = TERMINAL_MAP['MC1_62'];
+        const ductX = 840 + trackOffset;
+        const laneY = 650 + trackOffset;
+        const gapX = 376 + trackOffset;
+        const pts = [
+          { x: tbPt.x, y: tbPt.y },
+          { x: ductX, y: tbPt.y },
+          { x: ductX, y: laneY },
+          { x: gapX, y: laneY },
+          { x: gapX, y: mcPt.y },
+          { x: mcPt.x, y: mcPt.y }
+        ];
+        return simplifyOrthogonalPoints(pts);
+      }
+
+      const startExit = getTerminalExitPlan(fromId, x1, y1, trackOffset);
+      const endExit = getTerminalExitPlan(toId, x2, y2, trackOffset);
+
+      const startKey = (r, c, dir) => (r * GRID_COLS + c) * 5 + dir;
+      const gScore = new Map();
+      const parent = new Map();
+      const openList = [];
+
+      const h0 = Math.abs(startExit.gx - endExit.gx) + Math.abs(startExit.gy - endExit.gy);
+      gScore.set(startKey(startExit.gy, startExit.gx, 4), 0);
+      openList.push({ r: startExit.gy, c: startExit.gx, dir: 4, g: 0, f: h0 });
+
+      const dirs = [
+        { dr: 0, dc: 1 },
+        { dr: 1, dc: 0 },
+        { dr: 0, dc: -1 },
+        { dr: -1, dc: 0 }
+      ];
+
+      let bestEndState = null;
+      let iterations = 0;
+      const MAX_ITER = 16000;
+
+      while (openList.length > 0 && iterations++ < MAX_ITER) {
+        let minIdx = 0;
+        for (let i = 1; i < openList.length; i++) {
+          if (openList[i].f < openList[minIdx].f) minIdx = i;
+        }
+        const curr = openList[minIdx];
+        openList[minIdx] = openList[openList.length - 1];
+        openList.pop();
+
+        if (curr.r === endExit.gy && curr.c === endExit.gx) {
+          bestEndState = curr;
+          break;
+        }
+
+        const cKey = startKey(curr.r, curr.c, curr.dir);
+        if (curr.g > (gScore.get(cKey) ?? Infinity)) continue;
+
+        for (let d = 0; d < 4; d++) {
+          const nr = curr.r + dirs[d].dr;
+          const nc = curr.c + dirs[d].dc;
+          if (nr <= 0 || nr >= GRID_ROWS - 1 || nc <= 0 || nc >= GRID_COLS - 1) continue;
+          if (STATIC_BLOCKED_GRID[nr][nc] === 1) continue;
+
+          const wx = nc * GRID_STEP;
+          const wy = nr * GRID_STEP;
+
+          const stepCost = isInDuctCorridor(wx, wy) ? 0.45 : 2.1;
+          const turnCost = (curr.dir !== 4 && curr.dir !== d) ? 2.4 : 0;
+          const ng = curr.g + stepCost + turnCost;
+          const nKey = startKey(nr, nc, d);
+
+          if (ng < (gScore.get(nKey) ?? Infinity)) {
+            gScore.set(nKey, ng);
+            parent.set(nKey, { r: curr.r, c: curr.c, dir: curr.dir });
+            const nh = Math.abs(nc - endExit.gx) + Math.abs(nr - endExit.gy);
+            openList.push({ r: nr, c: nc, dir: d, g: ng, f: ng + nh * 0.95 });
+          }
+        }
+      }
+
+      const rawPoints = [{ x: x1, y: y1 }, ...startExit.points];
+      if (bestEndState) {
+        const gridPath = [];
+        let trace = { r: bestEndState.r, c: bestEndState.c, dir: bestEndState.dir };
+        while (trace) {
+          gridPath.push({ x: trace.c * GRID_STEP, y: trace.r * GRID_STEP });
+          trace = parent.get(startKey(trace.r, trace.c, trace.dir));
+        }
+        gridPath.reverse();
+        rawPoints.push(...gridPath);
+      } else {
+        rawPoints.push({ x: startExit.gx * GRID_STEP, y: startExit.gy * GRID_STEP });
+        rawPoints.push({ x: endExit.gx * GRID_STEP, y: startExit.gy * GRID_STEP });
+        rawPoints.push({ x: endExit.gx * GRID_STEP, y: endExit.gy * GRID_STEP });
+      }
+      rawPoints.push(...[...endExit.points].reverse(), { x: x2, y: y2 });
+      return simplifyOrthogonalPoints(rawPoints);
+    }
+
+    function simplifyOrthogonalPoints(pts) {
+      if (pts.length <= 2) return pts;
+      const ortho = [pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        const prev = ortho[ortho.length - 1];
+        const curr = pts[i];
+        if (Math.abs(prev.x - curr.x) < 0.5 && Math.abs(prev.y - curr.y) < 0.5) continue;
+        if (Math.abs(prev.x - curr.x) >= 0.5 && Math.abs(prev.y - curr.y) >= 0.5) {
+          ortho.push({ x: prev.x, y: curr.y });
+        }
+        ortho.push(curr);
+      }
+      const cleaned = [ortho[0]];
+      for (let i = 1; i < ortho.length - 1; i++) {
+        const p0 = cleaned[cleaned.length - 1];
+        const p1 = ortho[i];
+        const p2 = ortho[i + 1];
+        const sameX = Math.abs(p0.x - p1.x) < 0.5 && Math.abs(p1.x - p2.x) < 0.5;
+        const sameY = Math.abs(p0.y - p1.y) < 0.5 && Math.abs(p1.y - p2.y) < 0.5;
+        if (!sameX && !sameY) cleaned.push(p1);
+      }
+      cleaned.push(ortho[ortho.length - 1]);
+      return cleaned;
+    }
+
+    function pointsToRoundedSvgPath(points, radius = 6) {
+      if (!points || points.length === 0) return '';
+      if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+      if (points.length === 2) return `M ${points[0].x} ${points[0].y} L ${points[1].x} ${points[1].y}`;
+      let d = `M ${points[0].x} ${points[0].y}`;
+      for (let i = 1; i < points.length - 1; i++) {
+        const pPrev = points[i - 1], pCurr = points[i], pNext = points[i + 1];
+        const d1 = Math.hypot(pCurr.x - pPrev.x, pCurr.y - pPrev.y);
+        const d2 = Math.hypot(pNext.x - pCurr.x, pNext.y - pCurr.y);
+        const r = Math.min(radius, d1 / 2, d2 / 2);
+        if (r < 1) { d += ` L ${pCurr.x} ${pCurr.y}`; continue; }
+        const sx = pCurr.x - ((pCurr.x - pPrev.x) / d1) * r;
+        const sy = pCurr.y - ((pCurr.y - pPrev.y) / d1) * r;
+        const ex = pCurr.x + ((pNext.x - pCurr.x) / d2) * r;
+        const ey = pCurr.y + ((pNext.y - pCurr.y) / d2) * r;
+        d += ` L ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${pCurr.x} ${pCurr.y}, ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+      }
+      const last = points[points.length - 1];
+      return d + ` L ${last.x} ${last.y}`;
+    }
+
+    function initTerminals() {
+      let html = '';
+      TERMINALS.forEach(t => {
+        const fillUrl = t.type === 'brass' ? 'url(#brassScrew)' : 'url(#silverScrew)';
+        html += `
+          <g class="terminal-group cursor-pointer" data-id="${t.id}">
+            <circle cx="${t.x}" cy="${t.y}" r="11.5" fill="transparent" />
+            <circle id="term-vis-${t.id}" cx="${t.x}" cy="${t.y}" r="6.2" fill="${fillUrl}" stroke="#0f172a" stroke-width="1.2" />
+            <path d="M${t.x - 3.2} ${t.y} H${t.x + 3.2} M${t.x} ${t.y - 3.2} V${t.y + 3.2}" stroke="#1e293b" stroke-width="1.2" pointer-events="none" />
+          </g>
+        `;
+      });
+      terminalsLayer.innerHTML = html;
+
+      document.querySelectorAll('.terminal-group').forEach(el => {
+        const tid = el.getAttribute('data-id');
+        el.addEventListener('pointerenter', () => showTooltip(tid));
+        el.addEventListener('pointerleave', hideTooltip);
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handleTerminalClick(tid);
+        });
+      });
+
+      svg.addEventListener('click', () => {
+        if (selectedTerminalId) cancelSelection();
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        if (!selectedTerminalId) return;
+        const rect = svg.getBoundingClientRect();
+        const pt = {
+          x: (e.clientX - rect.left) * (1360 / rect.width),
+          y: (e.clientY - rect.top) * (800 / rect.height)
+        };
+        const st = TERMINAL_MAP[selectedTerminalId];
+        const pts = routeOrthogonalPath(st.x, st.y, pt.x, pt.y, selectedTerminalId, null, 0);
+        previewWire.setAttribute('d', pointsToRoundedSvgPath(pts, 6));
+        previewWire.setAttribute('display', 'block');
+      });
+    }
+
+    function showTooltip(tid) {
+      const t = TERMINAL_MAP[tid];
+      if (!t) return;
+      tooltipText.textContent = t.label;
+      const w = Math.max(130, t.label.length * 10.5 + 24);
+      tooltipBg.setAttribute('width', w);
+      tooltipText.setAttribute('x', w / 2);
+      let tx = t.x - w / 2, ty = t.y - 36;
+      if (tx < 10) tx = 10;
+      if (tx + w > 1350) tx = 1350 - w;
+      if (ty < 10) ty = t.y + 18;
+      svgTooltip.setAttribute('transform', `translate(${tx}, ${ty})`);
+      svgTooltip.setAttribute('display', 'block');
+    }
+
+    function hideTooltip() {
+      svgTooltip.setAttribute('display', 'none');
+    }
+
+    function resolveWireColor(fromId, toId) {
+      if (selectedColorMode !== 'auto') return selectedColorMode;
+      const net = REQUIRED_NETS.find(n => n.nodes.includes(fromId) && n.nodes.includes(toId));
+      if (net) return net.color;
+      const t = TERMINAL_MAP[fromId];
+      if (t.group === 'ground') return '#22c55e';
+      if (t.group === 'power') return '#ef4444';
+      return '#facc15';
+    }
+
+    function handleTerminalClick(tid) {
+      if (!selectedTerminalId) {
+        selectedTerminalId = tid;
+        const vis = document.getElementById(`term-vis-${tid}`);
+        vis.setAttribute('stroke', '#38bdf8');
+        vis.setAttribute('stroke-width', '3.5');
+        document.getElementById('statusGuide').innerHTML = `已選取起點：<strong class="text-sky-400">${TERMINAL_MAP[tid].label}</strong> — 請點擊目標端子完成接線（點擊空白處取消）`;
+      } else {
+        if (selectedTerminalId === tid) { cancelSelection(); return; }
+        const exists = wires.some(w =>
+          (w.from === selectedTerminalId && w.to === tid) ||
+          (w.from === tid && w.to === selectedTerminalId)
+        );
+        if (!exists) {
+          wires.push({
+            id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            from: selectedTerminalId,
+            to: tid,
+            color: resolveWireColor(selectedTerminalId, tid),
+            status: 'normal'
+          });
+        }
+        cancelSelection();
+        clearGradingHighlights();
+        renderWires();
+        updateStats();
+      }
+    }
+
+    function cancelSelection() {
+      if (selectedTerminalId) {
+        const vis = document.getElementById(`term-vis-${selectedTerminalId}`);
+        if (vis) {
+          vis.setAttribute('stroke', '#0f172a');
+          vis.setAttribute('stroke-width', '1.2');
+        }
+      }
+      selectedTerminalId = null;
+      previewWire.setAttribute('display', 'none');
+    }
+
+    function renderWires() {
+      let html = '';
+      wires.forEach((w, idx) => {
+        const t1 = TERMINAL_MAP[w.from], t2 = TERMINAL_MAP[w.to];
+        if (!t1 || !t2) return;
+        const pts = routeOrthogonalPath(t1.x, t1.y, t2.x, t2.y, w.from, w.to, idx);
+        const d = pointsToRoundedSvgPath(pts, 6);
+        const needsOutline = (w.color === '#f8fafc' || w.color === '#facc15');
+        const strokeColor = w.status === 'error' ? '#ef4444' : w.color;
+        if (needsOutline) {
+          html += `<path d="${d}" fill="none" stroke="#1e293b" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`;
+        }
+        if (w.status === 'correct') {
+          html += `<path d="${d}" fill="none" stroke="#10b981" stroke-width="7.2" stroke-opacity="0.38" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`;
+        } else if (w.status === 'error') {
+          html += `<path d="${d}" fill="none" stroke="#ef4444" stroke-width="8.2" stroke-opacity="0.45" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />`;
+        }
+        html += `<path class="wire-path" data-wire-id="${w.id}" d="${d}" fill="none" stroke="${strokeColor}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"><title>點擊刪除此導線：${t1.label} ↔ ${t2.label}</title></path>`;
+      });
+      wiresLayer.innerHTML = html;
+
+      document.querySelectorAll('.wire-path').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          wires = wires.filter(w => w.id !== el.getAttribute('data-wire-id'));
+          clearGradingHighlights();
+          renderWires();
+          updateStats();
+        });
+      });
+    }
+
+    function updateStats() {
+      document.getElementById('wireCount').textContent = wires.length;
+    }
+
+    function clearGradingHighlights() {
+      wires.forEach(w => w.status = 'normal');
+      errorTerminalIds.forEach(tid => {
+        const el = document.getElementById(`term-vis-${tid}`);
+        if (el) el.classList.remove('terminal-error');
+      });
+      errorTerminalIds.clear();
+    }
+
+    function areTerminalsInSameAllowedGroup(idA, idB) {
+      if (idA === idB) return true;
+      for (const g of EQUIVALENT_GROUPS) {
+        if (g.includes(idA) && g.includes(idB)) return true;
+      }
+      return REQUIRED_NETS.some(n => n.nodes.includes(idA) && n.nodes.includes(idB));
+    }
+
+    function buildCompMap(includeDoorBridge) {
+      const adj = new Map();
+      TERMINALS.forEach(t => adj.set(t.id, new Set()));
+      INTERNAL_SHORTS.forEach(([u, v]) => {
+        if (!includeDoorBridge && /^TB_\d+_[LR]$/.test(u) && /^TB_\d+_[LR]$/.test(v)) return;
+        if (adj.has(u) && adj.has(v)) { adj.get(u).add(v); adj.get(v).add(u); }
+      });
+      wires.forEach(w => {
+        if (adj.has(w.from) && adj.has(w.to)) { adj.get(w.from).add(w.to); adj.get(w.to).add(w.from); }
+      });
+      const map = new Map();
+      let cid = 0;
+      TERMINALS.forEach(t => {
+        if (!map.has(t.id)) {
+          const q = [t.id]; map.set(t.id, cid);
+          while (q.length) {
+            const c = q.shift();
+            adj.get(c).forEach(n => { if (!map.has(n)) { map.set(n, cid); q.push(n); } });
+          }
+          cid++;
+        }
+      });
+      return map;
+    }
+
+    function checkWiring() {
+      clearGradingHighlights();
+      const compIdMap = buildCompMap(true);
+      const sideCompMap = buildCompMap(false);
+
+      let passedCount = 0;
+      let totalShorts = 0;
+      const results = [];
+
+      REQUIRED_NETS.forEach(net => {
+        const activeMap = SIDE_CHECK_NET_IDS.has(net.id) ? sideCompMap : compIdMap;
+        const targetComp = activeMap.get(net.nodes[0]);
+        let missingNodes = [];
+
+        if (net.id === 'NET_GROUND') {
+          const requiredFixed = ['CHASSIS_GND', 'TB1_PE', 'TB2_PE'];
+          const fixedComp = activeMap.get('CHASSIS_GND');
+          const missingFixed = requiredFixed.filter(id => activeMap.get(id) !== fixedComp);
+          const connectedCopperCount = GROUND_COPPER_IDS.filter(id => activeMap.get(id) === fixedComp).length;
+          missingNodes = [...missingFixed];
+          if (connectedCopperCount < 3) {
+            const unconnectedCopper = GROUND_COPPER_IDS.filter(id => activeMap.get(id) !== fixedComp);
+            missingNodes.push(...unconnectedCopper.slice(0, 3 - connectedCopperCount));
+          }
+        } else {
+          missingNodes = net.nodes.filter(id => activeMap.get(id) !== targetComp);
+        }
+
+        const fullTarget = compIdMap.get(net.nodes[0]);
+        const allowed = new Set(net.nodes);
+        EQUIVALENT_GROUPS.forEach(g => {
+          if (net.nodes.some(id => g.includes(id))) g.forEach(id => allowed.add(id));
+        });
+        const foreignNodes = [];
+        compIdMap.forEach((cid, tid) => {
+          if (cid === fullTarget && !allowed.has(tid)) foreignNodes.push(tid);
+        });
+
+        let status = 'missing';
+        if (foreignNodes.length > 0) {
+          status = 'short';
+          totalShorts++;
+          foreignNodes.forEach(id => errorTerminalIds.add(id));
+        } else if (missingNodes.length === 0) {
+          status = 'complete';
+          passedCount++;
+        } else if (missingNodes.length < net.nodes.length) {
+          status = 'partial';
+        }
+        results.push({ net, status, missingNodes, foreignNodes });
+      });
+
+      wires.forEach(w => {
+        if (!areTerminalsInSameAllowedGroup(w.from, w.to)) {
+          w.status = 'error';
+          errorTerminalIds.add(w.from);
+          errorTerminalIds.add(w.to);
+        } else {
+          w.status = 'correct';
+        }
+      });
+
+      errorTerminalIds.forEach(id => {
+        const el = document.getElementById(`term-vis-${id}`);
+        if (el) el.classList.add('terminal-error');
+      });
+
+      renderWires();
+
+      const pct = Math.round((passedCount / REQUIRED_NETS.length) * 100);
+      document.getElementById('progressText').textContent = `${pct}%`;
+
+      const badge = document.getElementById('gradeBadge');
+      const summary = document.getElementById('summaryBanner');
+      if (wires.length === 0) {
+        badge.className = 'text-xs px-2.5 py-0.5 rounded bg-slate-700 text-slate-300 font-bold';
+        badge.textContent = '尚無配線';
+        summary.innerHTML = `<p class="font-bold text-amber-400">⚠️ 畫布上尚未連接任何導線！</p><p>請點擊端子開始接線，或使用上方教學示範功能。</p>`;
+      } else if (passedCount === REQUIRED_NETS.length && totalShorts === 0 && !wires.some(w => w.status === 'error')) {
+        badge.className = 'text-xs px-2.5 py-0.5 rounded bg-emerald-600 text-white font-bold shadow';
+        badge.textContent = '🎉 100分 合格通過！';
+        summary.innerHTML = `<p class="font-bold text-emerald-400 text-sm">🏆 恭喜！全部 ${REQUIRED_NETS.length} 組迴路完全正確！</p><p>主電路、接地、F1/F2共點、蜂鳴器警報、電極棒感測與交替運轉控制皆完全符合規範！</p>`;
+      } else {
+        badge.className = 'text-xs px-2.5 py-0.5 rounded bg-rose-600 text-white font-bold';
+        badge.textContent = `完成 ${passedCount}/${REQUIRED_NETS.length} 迴路`;
+        summary.innerHTML = `<p class="font-bold text-rose-400 text-sm">🔍 檢修診斷結果（完成度 ${pct}%）：</p><p>已完成 <strong class="text-emerald-400">${passedCount}</strong> 組迴路；${totalShorts > 0 ? `偵測到 <strong class="text-rose-400">${totalShorts}</strong> 處短路／誤接。` : '請參考下方清單補齊缺漏連線。'}</p>`;
+      }
+
+      renderDiagnosticList(results);
+    }
+
+    function renderDiagnosticList(results) {
+      const el = document.getElementById('netStatusList');
+      el.innerHTML = results.map(item => {
+        let cls = 'border-slate-700 bg-slate-900/60', icon = '⬜', tag = '<span class="text-slate-400">未接線</span>';
+        if (item.status === 'complete') { cls = 'border-emerald-700/70 bg-emerald-950/30'; icon = '✅'; tag = '<span class="text-emerald-400 font-bold">已連通正確</span>'; }
+        else if (item.status === 'short') { cls = 'border-rose-600 bg-rose-950/40'; icon = '❌'; tag = '<span class="text-rose-400 font-bold">誤接／短路</span>'; }
+        else if (item.status === 'partial') { cls = 'border-amber-600/70 bg-amber-950/30'; icon = '⚠️'; tag = '<span class="text-amber-400 font-bold">部分接通</span>'; }
+
+        const missingNames = item.missingNodes.map(id => TERMINAL_MAP[id]?.label || id).join('、');
+        const sig = item.net.errorSignature ? `<p class="text-[11px] text-rose-300/90 font-mono">接線基準：${item.net.errorSignature}</p>` : '';
+        return `
+          <div class="border ${cls} rounded-lg p-2.5 space-y-1">
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-bold text-slate-200 leading-snug">${icon} ${item.net.name}</span>
+              <span class="shrink-0 text-[11px]">${tag}</span>
+            </div>
+            ${sig}
+            ${item.status === 'partial' || item.status === 'missing' ? `<p class="text-[11px] text-amber-300">尚缺連接：${missingNames}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyDemoStage(maxStage) {
+      cancelSelection();
+      clearGradingHighlights();
+      wires = [];
+      REQUIRED_NETS.forEach(net => {
+        if (net.stage <= maxStage) {
+          net.demoWires.forEach(([u, v]) => {
+            wires.push({ id: 'demo_' + u + '_' + v + '_' + Math.random().toString(36).slice(2, 5), from: u, to: v, color: net.color, status: 'normal' });
+          });
+        }
+      });
+      renderWires();
+      updateStats();
+      checkWiring();
+    }
+
+    function initOriginalSchematicViewer() {
+      const viewport = document.getElementById('schemViewport');
+      const stage = document.getElementById('schemStage');
+      const img = document.getElementById('schematicOriginalImg');
+      const markCanvas = document.getElementById('schemMarkCanvas');
+      const ctx = markCanvas.getContext('2d');
+      const zoomLabel = document.getElementById('schemZoomLabel');
+      const btnPan = document.getElementById('btnSchemPanMode');
+      const btnDraw = document.getElementById('btnSchemDrawMode');
+      const penColorsBox = document.getElementById('schemPenColors');
+
+      let scale = 1, tx = 0, ty = 0, isDrawMode = false, penColor = 'rgba(239,68,68,0.45)';
+      let isPanning = false, px = 0, py = 0, isDrawing = false, lx = 0, ly = 0;
+
+      const applyTransform = () => {
+        stage.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+        zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+      };
+      const fit = () => {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        markCanvas.width = img.naturalWidth;
+        markCanvas.height = img.naturalHeight;
+        scale = Math.max(0.3, Math.min((viewport.clientWidth - 32) / img.naturalWidth, (viewport.clientHeight - 32) / img.naturalHeight, 1));
+        tx = 0; ty = 0; applyTransform();
+      };
+
+      img.addEventListener('load', fit);
+      document.getElementById('btnSchemZoomIn').addEventListener('click', () => { scale = Math.min(2.5, +(scale + 0.15).toFixed(2)); applyTransform(); });
+      document.getElementById('btnSchemZoomOut').addEventListener('click', () => { scale = Math.max(0.3, +(scale - 0.15).toFixed(2)); applyTransform(); });
+      document.getElementById('btnSchemReset').addEventListener('click', fit);
+
+      btnPan.addEventListener('click', () => {
+        isDrawMode = false; penColorsBox.classList.add('hidden'); markCanvas.classList.add('pointer-events-none');
+        viewport.style.cursor = 'grab';
+      });
+      btnDraw.addEventListener('click', () => {
+        isDrawMode = true; penColorsBox.classList.remove('hidden'); markCanvas.classList.remove('pointer-events-none');
+        viewport.style.cursor = 'crosshair';
+      });
+      document.querySelectorAll('.schem-pen-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.schem-pen-btn').forEach(b => b.classList.remove('ring-2', 'ring-white'));
+          btn.classList.add('ring-2', 'ring-white');
+          penColor = btn.dataset.pen;
+        });
+      });
+      document.getElementById('btnClearSchemCanvas').addEventListener('click', () => ctx.clearRect(0, 0, markCanvas.width, markCanvas.height));
+
+      viewport.addEventListener('pointerdown', (e) => { if (isDrawMode) return; isPanning = true; px = e.clientX - tx; py = e.clientY - ty; viewport.style.cursor = 'grabbing'; });
+      window.addEventListener('pointermove', (e) => { if (!isPanning) return; tx = e.clientX - px; ty = e.clientY - py; applyTransform(); });
+      window.addEventListener('pointerup', () => { isPanning = false; if (!isDrawMode) viewport.style.cursor = 'grab'; });
+
+      markCanvas.addEventListener('pointerdown', (e) => {
+        if (!isDrawMode) return; e.stopPropagation(); isDrawing = true;
+        const r = markCanvas.getBoundingClientRect();
+        lx = (e.clientX - r.left) * (markCanvas.width / r.width);
+        ly = (e.clientY - r.top) * (markCanvas.height / r.height);
+      });
+      markCanvas.addEventListener('pointermove', (e) => {
+        if (!isDrawMode || !isDrawing) return; e.stopPropagation();
+        const r = markCanvas.getBoundingClientRect();
+        const cx = (e.clientX - r.left) * (markCanvas.width / r.width);
+        const cy = (e.clientY - r.top) * (markCanvas.height / r.height);
+        ctx.strokeStyle = penColor; ctx.lineWidth = Math.max(8, markCanvas.width * 0.008);
+        ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(cx, cy); ctx.stroke();
+        lx = cx; ly = cy;
+      });
+      window.addEventListener('pointerup', () => { isDrawing = false; });
+      return { fit };
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderContactorBlock('compMC1', 'MC1', 'TH-RY1', 'U1', 'V1', 'W1');
+      renderContactorBlock('compMC2', 'MC2', 'TH-RY2', 'U2', 'V2', 'W2');
+      initTerminals();
+      const schemApi = initOriginalSchematicViewer();
+
+      document.getElementById('btnCheckWiring').addEventListener('click', checkWiring);
+      document.getElementById('btnUndo').addEventListener('click', () => {
+        if (wires.length > 0) { wires.pop(); clearGradingHighlights(); renderWires(); updateStats(); }
+      });
+
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('btnClear').addEventListener('click', () => { if (wires.length > 0) modal.classList.remove('hidden'); });
+      document.getElementById('btnCancelClear').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('btnConfirmClear').addEventListener('click', () => {
+        wires = []; cancelSelection(); clearGradingHighlights(); renderWires(); updateStats();
+        document.getElementById('progressText').textContent = '0%';
+        document.getElementById('gradeBadge').textContent = '已清除';
+        modal.classList.add('hidden');
+      });
+
+      const drawer = document.getElementById('schematicDrawer');
+      document.getElementById('btnToggleSchematic').addEventListener('click', () => {
+        drawer.classList.remove('hidden');
+        requestAnimationFrame(schemApi.fit);
+      });
+      document.getElementById('btnCloseSchematic').addEventListener('click', () => drawer.classList.add('hidden'));
+      drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.classList.add('hidden'); });
+
+      document.querySelectorAll('.color-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('ring-2', 'ring-amber-400', 'text-white'));
+          btn.classList.add('ring-2', 'ring-amber-400', 'text-white');
+          selectedColorMode = btn.getAttribute('data-color');
+        });
+      });
+
+      document.getElementById('btnDemo1').addEventListener('click', () => applyDemoStage(1));
+      document.getElementById('btnDemo2').addEventListener('click', () => applyDemoStage(2));
+      document.getElementById('btnDemo3').addEventListener('click', () => applyDemoStage(3));
+      document.getElementById('btnDemo4').addEventListener('click', () => applyDemoStage(4));
+
+      renderDiagnosticList(REQUIRED_NETS.map(net => ({ net, status: 'missing', missingNodes: net.nodes, foreignNodes: [] })));
+    });
+  </script>
+</body>
+</html>

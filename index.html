@@ -124,6 +124,10 @@
                     class="btn-emerald-glow w-full py-3.5 sm:py-4 px-6 rounded-xl text-lg sm:text-xl font-bold text-white tracking-wider transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400/60 cursor-pointer active:scale-[0.98]">
                     第四題
                 </button>
+                <button type="button" onclick="openSimulation(5)" data-file="NO_5.html" data-title="第五題"
+                    class="btn-emerald-glow w-full py-3.5 sm:py-4 px-6 rounded-xl text-lg sm:text-xl font-bold text-white tracking-wider transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-emerald-400/60 cursor-pointer active:scale-[0.98]">
+                    第五題
+                </button>
             </div>
 
             <!-- 5. 底部即時時間戳記 -->
@@ -164,6 +168,10 @@
                             class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer">
                             第四題
                         </button>
+                        <button type="button" id="tabBtn5" onclick="switchSimulation(5)" data-file="NO_5.html" data-title="第五題"
+                            class="tab-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all duration-150 cursor-pointer">
+                            第五題
+                        </button>
                     </nav>
 
                     <!-- 返回首頁／說明 按鈕 -->
@@ -196,31 +204,11 @@
             <iframe id="simFrame" src="about:blank" title="工業配線模擬器"
                 class="w-full h-full border-0 bg-slate-950">
             </iframe>
-
-            <!-- 外部檔案載入失敗 / 預覽環境 Fallback 提示 -->
-            <div id="fallbackNotice" class="hidden absolute inset-0 flex items-center justify-center bg-slate-950/95 p-6 z-10">
-                <div class="max-w-md w-full bg-slate-900 border border-slate-700 rounded-2xl p-6 text-center shadow-2xl">
-                    <p id="fallbackTitle" class="text-lg font-bold text-amber-300 mb-2">找不到模擬檔案</p>
-                    <p id="fallbackDesc" class="text-sm text-slate-300 leading-relaxed mb-5">
-                        目前無法載入對應的題目 HTML，請確認檔案是否與 index.html 位於同一資料夾。
-                    </p>
-                    <div class="flex flex-wrap items-center justify-center gap-3">
-                        <button type="button" id="retryLoadBtn"
-                            class="px-4 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
-                            重新載入
-                        </button>
-                        <button type="button" id="fallbackHomeBtn"
-                            class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 cursor-pointer">
-                            返回首頁／說明
-                        </button>
-                    </div>
-                </div>
-            </div>
         </div>
     </section>
 
     <script>
-        // 定義四題的資料結構
+        // 定義五題的資料結構
         const SIMULATIONS = {
             1: {
                 id: 1,
@@ -245,6 +233,12 @@
                 label: '第四題',
                 title: '第四題',
                 file: 'NO_4.html'
+            },
+            5: {
+                id: 5,
+                label: '第五題',
+                title: '第五題',
+                file: 'NO_5.html'
             }
         };
 
@@ -255,20 +249,156 @@
         const loadingOverlay = document.getElementById('loadingOverlay');
         const loadingText = document.getElementById('loadingText');
         const loadingSubText = document.getElementById('loadingSubText');
-        const fallbackNotice = document.getElementById('fallbackNotice');
-        const fallbackTitle = document.getElementById('fallbackTitle');
-        const fallbackDesc = document.getElementById('fallbackDesc');
 
         let currentSimId = null;
-        let loadTimeoutId = null;
-        let clockIntervalId = null;
+        let fallbackTimer = null;
+
+        /**
+         * 產生找不到外部 NO_X.html 時的 iframe 友善提示畫面
+         * @param {object} sim - 題目資訊物件
+         */
+        function buildFallbackHtml(sim) {
+            const safeTitle = String(sim.title || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const safeFile = String(sim.file || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #0a0f18;
+    color: #e2e8f0;
+    font-family: "Noto Sans TC", system-ui, sans-serif;
+  }
+  .card {
+    max-width: 560px;
+    width: 100%;
+    background: #0d1522;
+    border: 1px solid #1e293b;
+    border-radius: 20px;
+    padding: 32px 28px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  h1 { font-size: 20px; color: #fff; margin-bottom: 10px; }
+  p { font-size: 14px; line-height: 1.7; color: #cbd5e1; margin-bottom: 12px; }
+  code {
+    background: #111a28;
+    border: 1px solid #243347;
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: #7ce0a3;
+    font-size: 13px;
+  }
+  .btn {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: 1px solid #22c55e;
+    background: linear-gradient(180deg, #0f8a59 0%, #0a7248 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:hover { filter: brightness(1.08); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">找不到外部模擬檔案</div>
+    <h1>${safeTitle}</h1>
+    <p>目前無法在同目錄找到 <code>${safeFile}</code>，因此無法載入完整配線模擬器。</p>
+    <p>請確認 <code>${safeFile}</code> 與 <code>index.html</code> 位於同一個資料夾，或已一併部署至 GitHub Pages。</p>
+    <button type="button" class="btn" onclick="if (window.parent && typeof window.parent.returnHome === 'function') { window.parent.returnHome(); }">返回首頁／說明</button>
+  </div>
+</body>
+</html>`;
+        }
+
+        /**
+         * 偵測目標 NO_X.html 是否存在，若不存在則在 iframe 顯示友善提示
+         * @param {object} sim - 題目資訊物件
+         */
+        function loadSimulationWithFallback(sim) {
+            if (fallbackTimer) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
+            }
+
+            const renderFallback = () => {
+                if (currentSimId !== sim.id) return;
+                hideLoading();
+                try {
+                    simFrame.srcdoc = buildFallbackHtml(sim);
+                } catch (err) {
+                    console.error('無法寫入 fallback 畫面：', err);
+                }
+            };
+
+            try {
+                simFrame.removeAttribute('srcdoc');
+            } catch (_) {}
+
+            if (window.location && window.location.protocol === 'file:') {
+                // 本機 file:// 協定下 fetch 可能受限，直接載入 src 並以逾時作為 fallback
+                simFrame.src = sim.file;
+                fallbackTimer = setTimeout(() => {
+                    try {
+                        const doc = simFrame.contentDocument;
+                        if (!doc || !doc.body || doc.body.innerHTML.trim() === '') {
+                            renderFallback();
+                        }
+                    } catch (_) {
+                        hideLoading();
+                    }
+                }, 1500);
+                return;
+            }
+
+            fetch(sim.file, { cache: 'no-store' })
+                .then((res) => {
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status}`);
+                    }
+                    return res.text();
+                })
+                .then(() => {
+                    if (currentSimId !== sim.id) return;
+                    simFrame.src = sim.file;
+                })
+                .catch(() => {
+                    renderFallback();
+                });
+        }
 
         /**
          * 從首頁進入指定題目
          * @param {number} id - 題號 (1, 2, 3, 4)
          */
         function openSimulation(id) {
-            if (!SIMULATIONS[id] || !homeView || !simView) return;
+            if (!SIMULATIONS[id]) return;
             homeView.classList.add('hidden');
             simView.classList.remove('hidden');
             simView.classList.add('flex');
@@ -277,17 +407,16 @@
 
         /**
          * 切換頂部題目與更新 iframe
-         * @param {number} id - 題號 (1, 2, 3, 4)
+         * @param {number} id - 題號 (1, 2, 3, 4, 5)
          */
         function switchSimulation(id) {
             const sim = SIMULATIONS[id];
-            if (!sim || !simFrame) return;
+            if (!sim) return;
 
             currentSimId = id;
-            hideFallback();
 
             // 更新頂部按鈕高亮樣式
-            [1, 2, 3, 4].forEach((num) => {
+            [1, 2, 3, 4, 5].forEach((num) => {
                 const btn = document.getElementById(`tabBtn${num}`);
                 if (!btn) return;
 
@@ -303,18 +432,12 @@
             // 顯示載入中遮罩
             showLoading(sim);
 
-            // 設定逾時防呆，避免預覽環境或缺檔時永遠卡在載入遮罩
-            if (loadTimeoutId) clearTimeout(loadTimeoutId);
-            loadTimeoutId = setTimeout(() => {
-                showFallback(sim, '載入逾時或找不到檔案');
-            }, 3500);
-
-            // 載入對應的 HTML 檔案
+            // 載入對應的 HTML 檔案（含找不到檔案時的友善提示）
             try {
-                simFrame.src = sim.file;
+                loadSimulationWithFallback(sim);
             } catch (err) {
                 console.error('無法載入模擬檔案：', err);
-                showFallback(sim, '無法載入模擬檔案');
+                loadingText.textContent = `無法載入 ${sim.file}`;
             }
         }
 
@@ -322,24 +445,19 @@
          * 返回首頁／說明卡片
          */
         function returnHome() {
-            if (loadTimeoutId) {
-                clearTimeout(loadTimeoutId);
-                loadTimeoutId = null;
+            if (fallbackTimer) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
             }
-            hideFallback();
-
-            if (simView) {
-                simView.classList.add('hidden');
-                simView.classList.remove('flex');
-            }
-            if (homeView) {
-                homeView.classList.remove('hidden');
-            }
+            simView.classList.add('hidden');
+            simView.classList.remove('flex');
+            homeView.classList.remove('hidden');
 
             // 清除 iframe 避免背景音效或計時器持續運作
-            if (simFrame) {
-                simFrame.src = 'about:blank';
-            }
+            try {
+                simFrame.removeAttribute('srcdoc');
+            } catch (_) {}
+            simFrame.src = 'about:blank';
             currentSimId = null;
         }
 
@@ -348,7 +466,6 @@
          * @param {object} sim - 題目資訊物件
          */
         function showLoading(sim) {
-            if (!loadingOverlay || !loadingText || !loadingSubText) return;
             loadingText.textContent = `正在載入 ${sim.title} (${sim.file})...`;
             loadingSubText.textContent = `若無本機檔案 ${sim.file}，請將其放置於本網頁同一資料夾中。`;
             loadingOverlay.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
@@ -358,7 +475,6 @@
          * 隱藏載入動畫遮罩
          */
         function hideLoading() {
-            if (!loadingOverlay) return;
             loadingOverlay.classList.add('opacity-0', 'pointer-events-none');
             setTimeout(() => {
                 if (loadingOverlay.classList.contains('opacity-0')) {
@@ -367,143 +483,98 @@
             }, 220);
         }
 
-        /**
-         * 顯示外部檔案載入失敗提示
-         * @param {object} sim - 題目資訊物件
-         * @param {string} reason - 錯誤原因
-         */
-        function showFallback(sim, reason) {
-            hideLoading();
-            if (!fallbackNotice || !fallbackTitle || !fallbackDesc) return;
-            fallbackTitle.textContent = `${sim.title}（${sim.file}）${reason}`;
-            fallbackDesc.textContent = `目前預覽環境或目錄中找不到 ${sim.file}。部署時請將 NO_1.html～NO_4.html 與 index.html 放在同一資料夾後再重新載入。`;
-            fallbackNotice.classList.remove('hidden');
-        }
-
-        /**
-         * 隱藏 Fallback 提示
-         */
-        function hideFallback() {
-            if (fallbackNotice) {
-                fallbackNotice.classList.add('hidden');
+        // 監聽 iframe 載入完成事件
+        simFrame.addEventListener('load', () => {
+            if (fallbackTimer) {
+                clearTimeout(fallbackTimer);
+                fallbackTimer = null;
             }
-        }
-
-        /**
-         * 檢查 iframe 內容是否為空或錯誤頁
-         */
-        function handleFrameLoad() {
-            if (!simFrame) return;
-            const srcAttr = simFrame.getAttribute('src') || '';
-            if (srcAttr === 'about:blank') {
+            if (simFrame.getAttribute('src') !== 'about:blank' || simFrame.hasAttribute('srcdoc')) {
                 hideLoading();
-                return;
             }
+        });
 
-            if (loadTimeoutId) {
-                clearTimeout(loadTimeoutId);
-                loadTimeoutId = null;
-            }
+        /**
+         * 綁定首頁與頂部切換列按鈕事件（支援直接綁定與事件委派）
+         */
+        function bindSimulationEvents() {
+            const buttons = document.querySelectorAll('button[data-file]');
+            buttons.forEach((btn) => {
+                const fileAttr = btn.getAttribute('data-file') || '';
+                const match = fileAttr.match(/NO_(\d+)\.html/i);
+                if (!match) return;
+                const simId = Number(match[1]);
 
-            const sim = SIMULATIONS[currentSimId];
-            try {
-                const doc = simFrame.contentDocument;
-                if (doc && doc.body && doc.body.innerText.trim() === '' && doc.body.children.length === 0) {
-                    if (sim) showFallback(sim, '內容為空或無法讀取');
-                    return;
+                if (btn.dataset.bound === 'true') return;
+                btn.dataset.bound = 'true';
+
+                btn.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    if (homeView && !homeView.classList.contains('hidden')) {
+                        openSimulation(simId);
+                    } else {
+                        switchSimulation(simId);
+                    }
+                });
+            });
+
+            document.addEventListener('click', (event) => {
+                const targetBtn = event.target.closest('button[data-file]');
+                if (!targetBtn) return;
+                const fileAttr = targetBtn.getAttribute('data-file') || '';
+                const match = fileAttr.match(/NO_(\d+)\.html/i);
+                if (!match) return;
+                const simId = Number(match[1]);
+
+                event.preventDefault();
+                if (homeView && !homeView.classList.contains('hidden')) {
+                    openSimulation(simId);
+                } else {
+                    switchSimulation(simId);
                 }
-            } catch (e) {
-                // 跨域或本機協定限制時仍視為已載入，交由遮罩關閉
-            }
-
-            hideFallback();
-            hideLoading();
+            });
         }
 
         /**
          * 更新首頁底部即時中文時間戳記
-         * 格式：YYYY年M月D日（星期X）HH時MM分SS秒
+         * 格式範例：2026年12月21日（星期一）11時44分31秒
          */
+        function updateClock() {
+            try {
+                const clockEl = document.getElementById('liveClock');
+                if (!clockEl) return;
+
+                const now = new Date();
+                const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+                const pad = (n) => String(n).padStart(2, '0');
+
+                const year = now.getFullYear();
+                const month = pad(now.getMonth() + 1);
+                const day = pad(now.getDate());
+                const weekday = weekdays[now.getDay()];
+                const hours = pad(now.getHours());
+                const minutes = pad(now.getMinutes());
+                const seconds = pad(now.getSeconds());
+
+                clockEl.textContent = `${year}年${month}月${day}日（${weekday}）${hours}時${minutes}分${seconds}秒`;
+            } catch (err) {
+                console.error('更新時間失敗：', err);
+            }
+        }
+
+        // 保留別名相容性
         function updateLiveClock() {
-            const clockEl = document.getElementById('liveClock');
-            if (!clockEl) return;
-
-            const now = new Date();
-            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-            const pad = (n) => String(n).padStart(2, '0');
-
-            const year = now.getFullYear();
-            const month = now.getMonth() + 1;
-            const day = now.getDate();
-            const weekday = weekdays[now.getDay()];
-            const hours = pad(now.getHours());
-            const minutes = pad(now.getMinutes());
-            const seconds = pad(now.getSeconds());
-
-            clockEl.textContent = `${year}年${month}月${day}日（${weekday}）${hours}時${minutes}分${seconds}秒`;
+            updateClock();
         }
 
-        /**
-         * 初始化事件監聽與即時時鐘
-         */
-        function initApp() {
-            updateLiveClock();
-            if (clockIntervalId) clearInterval(clockIntervalId);
-            clockIntervalId = setInterval(updateLiveClock, 1000);
-
-            if (simFrame) {
-                simFrame.addEventListener('load', handleFrameLoad);
-                simFrame.addEventListener('error', () => {
-                    const sim = SIMULATIONS[currentSimId];
-                    if (sim) showFallback(sim, '載入失敗');
-                });
-            }
-
-            // 首頁按鈕事件委派（防呆支援 NO_1.html ~ NO_4.html）
-            if (homeView) {
-                homeView.addEventListener('click', (event) => {
-                    const btn = event.target.closest('button[data-file]');
-                    if (!btn) return;
-                    const file = btn.getAttribute('data-file') || '';
-                    const match = file.match(/NO_(\d+)\.html/i);
-                    if (match) {
-                        openSimulation(Number(match[1]));
-                    }
-                });
-            }
-
-            // 頂部切換列事件委派
-            const simTabs = document.getElementById('simTabs');
-            if (simTabs) {
-                simTabs.addEventListener('click', (event) => {
-                    const btn = event.target.closest('button[data-file]');
-                    if (!btn) return;
-                    const file = btn.getAttribute('data-file') || '';
-                    const match = file.match(/NO_(\d+)\.html/i);
-                    if (match) {
-                        switchSimulation(Number(match[1]));
-                    }
-                });
-            }
-
-            const retryLoadBtn = document.getElementById('retryLoadBtn');
-            if (retryLoadBtn) {
-                retryLoadBtn.addEventListener('click', () => {
-                    if (currentSimId) switchSimulation(currentSimId);
-                });
-            }
-
-            const fallbackHomeBtn = document.getElementById('fallbackHomeBtn');
-            if (fallbackHomeBtn) {
-                fallbackHomeBtn.addEventListener('click', returnHome);
-            }
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initApp);
-        } else {
-            initApp();
-        }
+        // 立即執行與 DOMContentLoaded 皆呼叫 updateClock() 與事件綁定
+        updateClock();
+        bindSimulationEvents();
+        document.addEventListener('DOMContentLoaded', () => {
+            updateClock();
+            bindSimulationEvents();
+        });
+        setInterval(updateClock, 1000);
     </script>
 </body>
 </html>
