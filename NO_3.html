@@ -249,9 +249,9 @@
             <!-- 5. KM1 (電磁接觸器) + F1 (積熱電驛 TH-RY) -->
             <g transform="translate(24, 420)">
               <text x="165" y="115" text-anchor="start" fill="#1d4ed8" font-size="14" font-weight="bold">KM1</text>
-              <rect x="42" y="0" width="60" height="28" rx="3" fill="#111827" />
-              <text x="57" y="25" text-anchor="middle" fill="#facc15" font-size="9" font-weight="bold">A1</text>
-              <text x="87" y="25" text-anchor="middle" fill="#facc15" font-size="9" font-weight="bold">A2</text>
+              <rect x="42" y="-16" width="60" height="42" rx="3" fill="#111827" />
+              <text x="57" y="-2" text-anchor="middle" fill="#facc15" font-size="9.5" font-weight="bold">A1</text>
+              <text x="87" y="-2" text-anchor="middle" fill="#facc15" font-size="9.5" font-weight="bold">A2</text>
 
               <rect x="0" y="26" width="154" height="184" rx="4" fill="#18181b" />
               <rect x="24" y="48" width="106" height="140" fill="#e5e7eb" />
@@ -319,10 +319,10 @@
               <rect x="12" y="3" width="128" height="60" fill="#18181b" />
               <rect x="12" y="30" width="128" height="5" fill="#09090b" />
               <g fill="#facc15" font-size="10" font-weight="bold" text-anchor="middle">
-                <text x="28" y="28">U</text>
-                <text x="60" y="28">V</text>
-                <text x="92" y="28">W</text>
-                <text x="124" y="28">PE</text>
+                <text x="28" y="56">U</text>
+                <text x="60" y="56">V</text>
+                <text x="92" y="56">W</text>
+                <text x="124" y="56">PE</text>
               </g>
             </g>
 
@@ -731,10 +731,10 @@
       { id: 'KA3_6', label: 'KA3 - 6 (NO常開)',   x: 491, y: 470, type: 'silver', group: 'control' },
       { id: 'KA3_5', label: 'KA3 - 5 (NC常閉)',   x: 517, y: 470, type: 'silver', group: 'control' },
       { id: 'KA3_4', label: 'KA3 - 4 (NC常閉)',   x: 545, y: 470, type: 'silver', group: 'control' },
-      { id: 'KA3_3', label: 'KA3 - 3 (COM)',      x: 571, y: 470, type: 'silver', group: 'control' },
+      { id: 'KA3_3', label: 'KA3 - 3 (NC常閉)',      x: 571, y: 470, type: 'silver', group: 'control' },
       { id: 'KA3_7', label: 'KA3 - 7 (線圈-)',    x: 491, y: 618, type: 'silver', group: 'control' },
       { id: 'KA3_8', label: 'KA3 - 8 (COM)',      x: 517, y: 618, type: 'silver', group: 'control' },
-      { id: 'KA3_1', label: 'KA3 - 1 (NO常開)',   x: 545, y: 618, type: 'silver', group: 'control' },
+      { id: 'KA3_1', label: 'KA3 - 1 (COM)',   x: 545, y: 618, type: 'silver', group: 'control' },
       { id: 'KA3_2', label: 'KA3 - 2 (線圈+)',    x: 571, y: 618, type: 'silver', group: 'control' },
 
       // 10. TB2 (4P 馬達與接地端子台)
@@ -1493,7 +1493,31 @@
         exitPts = [{ x, y: ey }];
         gx = Math.round(x / GRID_STEP);
         gy = Math.round(ey / GRID_STEP);
-      } else if (tid === 'KM1_53' || tid === 'KM1_61' || tid === 'KM1_54' || tid === 'KM1_62') {
+      } else if (tid === 'KM1_53') {
+        // 依最新參考圖走線：53NO 向上微折 → 向右至 KM1 外側 (x=200) → 垂直向上進入中部水平線槽 (y=390)
+        const elbowY = y - 22;
+        const ex = 200;
+        const ey = clampY(390 + trackOffset);
+        exitPts = [
+          { x, y: elbowY },
+          { x: ex, y: elbowY },
+          { x: ex, y: ey }
+        ];
+        gx = Math.round(ex / GRID_STEP);
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid === 'KM1_54') {
+        // 依最新參考圖走線：54NO 向下微折 → 向右至外側 (x=220) → 垂直向下進入底部水平線槽 (y=720)
+        const elbowY = y + 22;
+        const ex = 220;
+        const ey = clampY(720 + trackOffset);
+        exitPts = [
+          { x, y: elbowY },
+          { x: ex, y: elbowY },
+          { x: ex, y: ey }
+        ];
+        gx = Math.round(ex / GRID_STEP);
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid === 'KM1_61' || tid === 'KM1_62') {
         const ex = 210;
         const ey = clampY(390 + trackOffset);
         exitPts = [{ x: ex, y }, { x: ex, y: ey }];
@@ -1503,6 +1527,28 @@
         const ex = tid === 'KM1_14' ? 15 : 210;
         const ey = clampY(730 + trackOffset);
         exitPts = [{ x: ex, y }, { x: ex, y: ey }];
+        gx = Math.round(ex / GRID_STEP);
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid === 'F1_96') {
+        // 依最新參考圖走線：F1(96) 水平向右 → 至 x=210 垂直向下 → 進入底部水平線槽 (y=730)
+        const ex = 210;
+        const ey = 730;
+        exitPts = [
+          { x: ex, y },
+          { x: ex, y: ey }
+        ];
+        gx = Math.round(ex / GRID_STEP);
+        gy = Math.round(ey / GRID_STEP);
+      } else if (tid === 'F1_95') {
+        // 依最新參考圖走線：F1(95) 向下微折 → 向右至 x=200 → 垂直向下進入底部水平線槽 (y=740)
+        const elbowY = y + 18;
+        const ex = 200;
+        const ey = 740;
+        exitPts = [
+          { x, y: elbowY },
+          { x: ex, y: elbowY },
+          { x: ex, y: ey }
+        ];
         gx = Math.round(ex / GRID_STEP);
         gy = Math.round(ey / GRID_STEP);
       } else if (tid.startsWith('F1_9')) {
