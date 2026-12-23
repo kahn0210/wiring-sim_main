@@ -247,7 +247,7 @@
                 label: '第五題',
                 title: '第五題',
                 file: 'NO_5.html'
-            }
+            },
             6: {
                 id: 6,
                 label: '第六題',
@@ -554,25 +554,40 @@
          * 格式範例：2026年12月21日（星期一）11時44分31秒
          */
         function updateClock() {
+            const clockEl = document.getElementById('liveClock');
+            if (!clockEl) return;
+
+            const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+            const pad = (n) => String(n).padStart(2, '0');
+
             try {
-                const clockEl = document.getElementById('liveClock');
-                if (!clockEl) return;
-
                 const now = new Date();
-                const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-                const pad = (n) => String(n).padStart(2, '0');
-
                 const year = now.getFullYear();
-                const month = pad(now.getMonth() + 1);
-                const day = pad(now.getDate());
-                const weekday = weekdays[now.getDay()];
+                const month = now.getMonth() + 1;
+                const day = now.getDate();
+                const weekday = weekdays[now.getDay()] || '';
                 const hours = pad(now.getHours());
                 const minutes = pad(now.getMinutes());
                 const seconds = pad(now.getSeconds());
 
                 clockEl.textContent = `${year}年${month}月${day}日（${weekday}）${hours}時${minutes}分${seconds}秒`;
-            } catch (err) {
-                console.error('更新時間失敗：', err);
+            } catch (_) {
+                try {
+                    const fallbackNow = new Date();
+                    const formatted = new Intl.DateTimeFormat('zh-TW', {
+                        year: 'numeric',
+                        month: 'numeric',
+                        day: 'numeric',
+                        weekday: 'long',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false
+                    }).format(fallbackNow);
+                    clockEl.textContent = formatted;
+                } catch (err) {
+                    console.error('更新時間失敗：', err);
+                }
             }
         }
 
@@ -581,14 +596,35 @@
             updateClock();
         }
 
-        // 立即執行與 DOMContentLoaded 皆呼叫 updateClock() 與事件綁定
-        updateClock();
-        bindSimulationEvents();
+        // 獨立且防呆的即時時間初始化（不受其他腳本錯誤影響）
+        (function initLiveClock() {
+            const runClock = () => updateClock();
+            runClock();
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', runClock, { once: true });
+            }
+            window.addEventListener('load', runClock, { once: true });
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) runClock();
+            });
+
+            if (window.__liveClockIntervalId) {
+                clearInterval(window.__liveClockIntervalId);
+            }
+            window.__liveClockIntervalId = window.setInterval(runClock, 1000);
+        })();
+    </script>
+    <script>
+        // 二次保險：若主腳本因任何原因中斷，仍確保 DOMContentLoaded 時綁定題目切換事件
         document.addEventListener('DOMContentLoaded', () => {
-            updateClock();
-            bindSimulationEvents();
+            if (typeof bindSimulationEvents === 'function') {
+                bindSimulationEvents();
+            }
+            if (typeof updateClock === 'function') {
+                updateClock();
+            }
         });
-        setInterval(updateClock, 1000);
     </script>
 </body>
 </html>
