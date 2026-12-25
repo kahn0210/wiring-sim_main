@@ -567,15 +567,24 @@
     ]);
 
     const EQUIVALENT_GROUPS = [
-      ['Q2_T1', 'Q1_97', 'KM1_53', 'KM2_53', 'TB3_2_L', 'TB3_2_R', 'PB1_NC1', 'PB3_NC1', 'WL_1'],
-      ['Q2_T2', 'Q1_54', 'TB3_9_L', 'TB3_9_R', 'YL_2', 'RL_2', 'GL_2', 'WL_2'],
-      ['Q1_98', 'TB3_1_L', 'TB3_1_R', 'YL_1'],
-      ['KM1_13', 'TB3_3_L', 'TB3_3_R', 'PB1_NC2', 'PB2_NO1'],
-      ['KM2_13', 'TB3_4_L', 'TB3_4_R', 'PB3_NC2', 'PB4_NO1'],
-      ['KM1_14', 'KM2_21', 'TB3_5_L', 'TB3_5_R', 'PB2_NO2'],
-      ['KM2_14', 'KM1_21', 'TB3_6_L', 'TB3_6_R', 'PB4_NO2'],
-      ['KM1_54', 'TB3_7_L', 'TB3_7_R', 'RL_1'],
-      ['KM2_54', 'TB3_8_L', 'TB3_8_R', 'GL_1']
+      ['Q2_T1', 'Q1_97', 'KM1_53', 'KM2_53', 'TB3_2_L'],
+      ['TB3_2_R', 'PB1_NC1', 'PB3_NC1', 'WL_1'],
+      ['Q2_T2', 'Q1_54', 'TB3_9_L'],
+      ['TB3_9_R', 'YL_2', 'RL_2', 'GL_2', 'WL_2'],
+      ['Q1_98', 'TB3_1_L'],
+      ['TB3_1_R', 'YL_1'],
+      ['KM1_13', 'TB3_3_L'],
+      ['TB3_3_R', 'PB1_NC2', 'PB2_NO1'],
+      ['KM2_13', 'TB3_4_L'],
+      ['TB3_4_R', 'PB3_NC2', 'PB4_NO1'],
+      ['KM1_14', 'KM2_21', 'TB3_5_L'],
+      ['TB3_5_R', 'PB2_NO2'],
+      ['KM2_14', 'KM1_21', 'TB3_6_L'],
+      ['TB3_6_R', 'PB4_NO2'],
+      ['KM1_54', 'TB3_7_L'],
+      ['TB3_7_R', 'RL_1'],
+      ['KM2_54', 'TB3_8_L'],
+      ['TB3_8_R', 'GL_1']
     ];
 
     const MERGED_NETS = REQUIRED_NETS.map(net => ({ ...net, nodes: Array.from(new Set(net.nodes)) }));
@@ -892,13 +901,14 @@
 
       let passedNetsCount = 0, totalShortsCount = 0; const results = [];
       MERGED_NETS.forEach(net => {
-        const activeCompMap = SIDE_CHECK_NET_IDS.has(net.id) ? sideCompMap : compIdMap;
+        const isSideCheck = SIDE_CHECK_NET_IDS.has(net.id);
+        const activeCompMap = isSideCheck ? sideCompMap : compIdMap;
         const targetComp = activeCompMap.get(net.nodes[0]);
         const missingNodes = net.nodes.filter(nid => activeCompMap.get(nid) !== targetComp);
-        const fullTargetComp = compIdMap.get(net.nodes[0]);
         const allowedFullNodes = new Set(net.nodes);
         EQUIVALENT_GROUPS.forEach(g => { if (net.nodes.some(id => g.includes(id))) g.forEach(id => allowedFullNodes.add(id)); });
-        const foreignNodes = []; compIdMap.forEach((cid, tid) => { if (cid === fullTargetComp && !allowedFullNodes.has(tid)) foreignNodes.push(tid); });
+        const foreignNodes = [];
+        activeCompMap.forEach((cid, tid) => { if (cid === targetComp && !allowedFullNodes.has(tid)) foreignNodes.push(tid); });
         let status = 'missing', customDetailMsg = '';
         if (net.id === 'NET_GROUND') {
           const validBusPins = ['GND_BUS_2', 'GND_BUS_3', 'GND_BUS_4'];
