@@ -259,7 +259,7 @@
               <text x="72" y="178" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="bold">22NC</text>
               <text x="112" y="178" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="bold">A2</text>
 
-              <!-- 限時接點標示（依要求合併並調整上下位置，避免與螺絲重疊） -->
+              <!-- 限時接點標示 -->
               <text x="16" y="102" text-anchor="middle" fill="#0f172a" font-size="7.8" font-weight="bold">55NC</text>
               <text x="16" y="128" text-anchor="middle" fill="#0f172a" font-size="7.8" font-weight="bold">56NC</text>
 
@@ -272,7 +272,7 @@
               <text x="64" y="118" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="bold">KM1</text>
             </g>
 
-            <!-- 6. 中區 KM2 & KM3 (依 image_171d5c.png 與 image_0aea34.png 樣式繪製) -->
+            <!-- 6. 中區 KM2 & KM3 -->
             <g id="km23Container"></g>
 
             <!-- 7. 左下 箱內接地銅板 (E) 與箱體接地螺絲 -->
@@ -403,8 +403,9 @@
         <div id="summaryBanner" class="bg-slate-900/80 border border-slate-700 rounded-lg p-3 text-slate-300 space-y-1.5 leading-relaxed">
           <p class="font-bold text-amber-400">💡 第六題配線與批改說明：</p>
           <p>1. <strong class="text-white">圖論連通分量批改</strong>：同一節點內不論並接順序，只要全部連通且無跨節點短路，點擊上方「檢查配線 (批改)」即判定通過。</p>
-          <p>2. 3E 接腳：1=U相偵測、2=V相偵測、3=W相偵測、4=Tb、5=Tc、6=Ta、7=C-、8=C+。</p>
-          <p>3. 器具板與門板元件（RL、WL、PB1、PB2）須透過右側 <strong class="text-sky-400">1 ~ 5 號過門端子台</strong> 進行跨區轉接。</p>
+          <p>2. <strong class="text-sky-400">過門端子台獨立側診斷</strong>：連結到過門端子台 1~5 號的「器具板側」與「面板側」已完全切割開獨立判斷；若一側接對而另一側接錯，只會標示錯誤側的異常，正確側仍判定為正確。</p>
+          <p>3. 3E 接腳：1=U相偵測、2=V相偵測、3=W相偵測、4=Tb、5=Tc、6=Ta、7=C-、8=C+；指示燈接腳：RL (1)/WL (1) 為 1 號端、RL (2)/WL (2) 為 2 號端。</p>
+          <p>4. 器具板與門板元件（RL (1)/RL (2)、WL (1)/WL (2)、PB1、PB2）須透過右側 <strong class="text-sky-400">1 ~ 5 號過門端子台</strong> 進行跨區轉接。</p>
         </div>
 
         <!-- 迴路清單預覽 -->
@@ -679,10 +680,10 @@
       { id: 'TB_6_R', label: '過門端子6 (面板側)',   x: 988, y: 667, type: 'silver', group: 'control' },
 
       // 11. 門板元件區：RL, WL, PB2, PB1
-      { id: 'RL_1', label: 'RL (過載紅燈) - 控制端', x: 1092, y: 384, type: 'silver', group: 'control' },
-      { id: 'RL_2', label: 'RL (過載紅燈) - 共線端', x: 1136, y: 340, type: 'silver', group: 'control' },
-      { id: 'WL_1', label: 'WL (運轉白燈) - 控制端', x: 1206, y: 384, type: 'silver', group: 'control' },
-      { id: 'WL_2', label: 'WL (運轉白燈) - 共線端', x: 1250, y: 340, type: 'silver', group: 'control' },
+      { id: 'RL_1', label: 'RL (2)', x: 1092, y: 384, type: 'silver', group: 'control' },
+      { id: 'RL_2', label: 'RL (1)', x: 1136, y: 340, type: 'silver', group: 'control' },
+      { id: 'WL_1', label: 'WL (2)', x: 1206, y: 384, type: 'silver', group: 'control' },
+      { id: 'WL_2', label: 'WL (1)', x: 1250, y: 340, type: 'silver', group: 'control' },
 
       { id: 'PB2_NC1', label: 'PB2 (停止) - NC上', x: 1090, y: 488, type: 'silver', group: 'control' },
       { id: 'PB2_NC2', label: 'PB2 (停止) - NC下', x: 1090, y: 536, type: 'silver', group: 'control' },
@@ -711,6 +712,7 @@
 
     /**
      * 第六題標準等電位節點網表與四階段示範配線
+     * WL(1) 與 WL(2) 接線互換、RL(1) 與 RL(2) 接線互換
      */
     const REQUIRED_NETS = [
       // --- 階段 1：主電路與接地 ---
@@ -838,11 +840,11 @@
       },
       {
         id: 'NET_CTRL_L1_PANEL',
-        name: '[面板側]F1負載側共點',
+        name: 'F1負載側共點（門板端）',
         stage: 2,
         color: '#facc15',
-        nodes: ['TB_1_R', 'PB1_NC1', 'RL_2', 'WL_2'],
-        demoWires: [['TB_1_R', 'PB1_NC1'], ['PB1_NC1', 'RL_2'], ['RL_2', 'WL_2']]
+        nodes: ['TB_1_R', 'PB1_NC1', 'RL_2', 'WL_1'],
+        demoWires: [['TB_1_R', 'PB1_NC1'], ['PB1_NC1', 'RL_2'], ['RL_2', 'WL_1']]
       },
       {
         id: 'NET_CTRL_L2',
@@ -854,11 +856,11 @@
       },
       {
         id: 'NET_CTRL_L2_PANEL',
-        name: '[面板側]F3負載側共點',
+        name: 'F3負載側共點（門板端）',
         stage: 2,
         color: '#facc15',
-        nodes: ['TB_2_R', 'WL_1'],
-        demoWires: [['TB_2_R', 'WL_1']]
+        nodes: ['TB_2_R', 'WL_2'],
+        demoWires: [['TB_2_R', 'WL_2']]
       },
       {
         id: 'NET_RL_LAMP',
@@ -870,7 +872,7 @@
       },
       {
         id: 'NET_RL_LAMP_PANEL',
-        name: '[面板側]過載指示燈RL',
+        name: '過載指示燈RL（門板端）',
         stage: 4,
         color: '#facc15',
         nodes: ['TB_3_R', 'RL_1'],
@@ -888,7 +890,7 @@
       },
       {
         id: 'NET_START_HOLD_PANEL',
-        name: '[面板側] 啟動/自保節點：PB1(NC下) & PB2(NO上) & 過門端子4(右)',
+        name: '啟動/自保節點（門板端）',
         stage: 3,
         color: '#facc15',
         nodes: ['PB1_NC2', 'PB2_NO1', 'TB_4_R'],
@@ -912,7 +914,7 @@
       },
       {
         id: 'NET_KM3_COND_PANEL',
-        name: '[面板側]KM3條件',
+        name: 'KM3條件（門板端）',
         stage: 3,
         color: '#facc15',
         nodes: ['PB2_NO2', 'TB_5_R'],
@@ -960,6 +962,9 @@
       }
     ];
 
+    /**
+     * 必須嚴格切割「器具板側」與「面板側」獨立判斷的 10 個過門端子台相關節點
+     */
     const SIDE_CHECK_NET_IDS = new Set([
       'NET_CTRL_L1', 'NET_CTRL_L1_PANEL',
       'NET_CTRL_L2', 'NET_CTRL_L2_PANEL',
@@ -969,8 +974,8 @@
     ]);
 
     const EQUIVALENT_GROUPS = [
-      ['F1_OUT', '3E_1', 'TB_1_L', 'TB_1_R', 'PB1_NC1', 'RL_2', 'WL_2'],
-      ['F3_OUT', '3E_3', '3E_5', 'TB_2_L', 'TB_2_R', 'WL_1'],
+      ['F1_OUT', '3E_1', 'TB_1_L', 'TB_1_R', 'PB1_NC1', 'RL_2', 'WL_1'],
+      ['F3_OUT', '3E_3', '3E_5', 'TB_2_L', 'TB_2_R', 'WL_2'],
       ['3E_6', 'TB_3_L', 'TB_3_R', 'RL_1'],
       ['KM1_13', 'TB_4_L', 'TB_4_R', 'PB1_NC2', 'PB2_NO1'],
       ['KM3_14', 'KM1_55', 'TB_5_L', 'TB_5_R', 'PB2_NO2']
@@ -1152,15 +1157,11 @@
     ];
 
     /**
-     * 依 image_0a672d.png 指定的三條主電源線自訂正交走線（可跨越 CONVERTER，不跨越 Q1 / F1~F3 / KM1 / KM2 / KM3）
-     * - Q1(2T1) -> KM1(1L1) 紅線
-     * - Q1(4T2) -> KM1(3L2) 白線
-     * - Q1(6T3) -> KM1(5L3) 黑線
+     * 依 image_0a672d.png 指定的三條主電源線自訂正交走線
      */
     function getCustomImageWirePoints(fromId, toId) {
       const pairKey = [fromId, toId].sort().join('|');
 
-      // 1. Q1(2T1) 連至 KM1(1L1) 紅線：往下 → 往右 → 往下繞過 CONVERTER 底部 → 往右 → 往上至 KM1(1L1) 上方 → 往下進 1L1
       if (pairKey === 'KM1_1L1|Q1_2T1') {
         const pts = [
           { x: 74,  y: 280 },
@@ -1175,7 +1176,6 @@
         return fromId === 'Q1_2T1' ? pts : [...pts].reverse();
       }
 
-      // 2. Q1(4T2) 連至 KM1(3L2) 白線：往下 → 往右 → 往下穿過 CONVERTER 通道 → 往右繞過 KM1 底部 → 往上至 KM1(3L2) 上方 → 往下進 3L2
       if (pairKey === 'KM1_3L2|Q1_4T2') {
         const pts = [
           { x: 116, y: 280 },
@@ -1190,7 +1190,6 @@
         return fromId === 'Q1_4T2' ? pts : [...pts].reverse();
       }
 
-      // 3. Q1(6T3) 連至 KM1(5L3) 黑線：往下 → 往右 → 往下穿過 CONVERTER 右側 → 往右 → 往上至 KM1(5L3) 上方 → 往下進 5L3
       if (pairKey === 'KM1_5L3|Q1_6T3') {
         const pts = [
           { x: 158, y: 280 },
@@ -1325,7 +1324,6 @@
     }
 
     function routeOrthogonalPath(x1, y1, x2, y2, fromId, toId, wireIndex = 0, routeType = 'control') {
-      // 優先套用 image_0a672d.png 指定之三條主電源線走線
       if (fromId && toId) {
         const customPts = getCustomImageWirePoints(fromId, toId);
         if (customPts) return customPts;
@@ -1534,17 +1532,19 @@
       errorTerminalIds.clear();
     }
 
+    /**
+     * 檢查兩端子是否屬於同一允許群組（用於導線著色）
+     * 針對過門端子台相關節點，嚴格限定「同側」才算正確
+     */
     function areTerminalsInSameAllowedGroup(idA, idB) {
       if (idA === idB) return true;
-      for (const group of EQUIVALENT_GROUPS) {
-        if (group.includes(idA) && group.includes(idB)) return true;
-      }
       return MERGED_NETS.some(net => net.nodes.includes(idA) && net.nodes.includes(idB));
     }
 
     function checkWiring() {
       clearGradingHighlights();
 
+      // 1. 建立完整圖（包含過門端子左右短接，用於非過門端子節點判斷）
       const adj = new Map();
       TERMINALS.forEach(t => adj.set(t.id, new Set()));
       INTERNAL_SHORTS.forEach(([u, v]) => {
@@ -1579,6 +1579,7 @@
         }
       });
 
+      // 2. 建立「獨立側」圖（嚴格不包含過門端子台左右 TB_x_L ↔ TB_x_R 內部短接）
       const sideAdj = new Map();
       TERMINALS.forEach(t => sideAdj.set(t.id, new Set()));
       INTERNAL_SHORTS.forEach(([u, v]) => {
@@ -1622,22 +1623,35 @@
         const activeCompMap = useSideCheck ? sideCompMap : compIdMap;
         const targetComp = activeCompMap.get(net.nodes[0]);
         const missingNodes = [];
+        const connectedNodes = [];
         net.nodes.forEach(nid => {
-          if (activeCompMap.get(nid) !== targetComp) missingNodes.push(nid);
-        });
-
-        const fullTargetComp = compIdMap.get(net.nodes[0]);
-        const allowedFullNodes = new Set(net.nodes);
-        EQUIVALENT_GROUPS.forEach(group => {
-          if (net.nodes.some(nid => group.includes(nid))) {
-            group.forEach(id => allowedFullNodes.add(id));
+          if (activeCompMap.get(nid) !== targetComp) {
+            missingNodes.push(nid);
+          } else {
+            connectedNodes.push(nid);
           }
         });
 
+        const allowedNodes = new Set(net.nodes);
+        if (!useSideCheck) {
+          EQUIVALENT_GROUPS.forEach(group => {
+            if (net.nodes.some(nid => group.includes(nid))) {
+              group.forEach(id => allowedNodes.add(id));
+            }
+          });
+        }
+
         const foreignNodes = [];
-        compIdMap.forEach((cid, tid) => {
-          if (cid === fullTargetComp && !allowedFullNodes.has(tid)) foreignNodes.push(tid);
+        activeCompMap.forEach((cid, tid) => {
+          if (cid === targetComp && !allowedNodes.has(tid)) {
+            foreignNodes.push(tid);
+          }
         });
+
+        const relatedWires = wires.filter(w => net.nodes.includes(w.from) || net.nodes.includes(w.to));
+        const badWireDetails = relatedWires
+          .filter(w => !areTerminalsInSameAllowedGroup(w.from, w.to))
+          .map(w => `${TERMINAL_MAP[w.from]?.label || w.from} ↔ ${TERMINAL_MAP[w.to]?.label || w.to}`);
 
         let status = 'missing';
         let customDetailMsg = '';
@@ -1688,9 +1702,18 @@
           }
         }
 
-        results.push({ net, status, missingNodes, foreignNodes, customDetailMsg });
+        results.push({
+          net,
+          status,
+          connectedNodes,
+          missingNodes,
+          foreignNodes,
+          badWireDetails,
+          customDetailMsg
+        });
       });
 
+      // 導線狀態著色檢查
       const groundResult = results.find(r => r.net.id === 'NET_GROUND');
       wires.forEach(w => {
         const isGroundWire = ['GND_BUS_1', 'GND_BUS_2', 'GND_BUS_3', 'GND_BUS_4', 'GND_CHASSIS', 'TB2_PE']
@@ -1724,11 +1747,15 @@
       } else if (passedNetsCount === MERGED_NETS.length && totalShortsCount === 0 && !wires.some(w => w.status === 'error')) {
         badge.className = 'text-xs px-2.5 py-0.5 rounded bg-emerald-600 text-white font-bold shadow';
         badge.textContent = '🎉 100分 合格通過！';
-        summaryBanner.innerHTML = `<p class="font-bold text-emerald-400 text-sm">🏆 恭喜！全部 ${MERGED_NETS.length} 組迴路完全正確！</p><p>三相主電路、Y-Δ 接法、電流轉換器、3E 新腳位 (U/V/W偵測、Ta/Tb/Tc、C-/C+)、過門端子 1~5 器具板側與面板側、互鎖與指示燈迴路均完全符合規範！</p>`;
+        summaryBanner.innerHTML = `<p class="font-bold text-emerald-400 text-sm">🏆 恭喜！全部 ${MERGED_NETS.length} 組迴路完全正確！</p><p>三相主電路、Y-Δ 接法、電流轉換器、3E 新腳位 (U/V/W偵測、Ta/Tb/Tc、C-/C+)、WL(1)/WL(2) 與 RL(1)/RL(2) 互換後之過門端子 1~5 器具板側與面板側、互鎖與指示燈迴路均完全符合規範！</p>`;
       } else {
+        const errorWireCount = wires.filter(w => w.status === 'error').length;
         badge.className = 'text-xs px-2.5 py-0.5 rounded bg-rose-600 text-white font-bold';
         badge.textContent = `完成 ${passedNetsCount}/${MERGED_NETS.length} 迴路`;
-        summaryBanner.innerHTML = `<p class="font-bold text-rose-400 text-sm">🔍 檢修診斷結果（完成度 ${percentage}%）：</p><p>已完成 <strong class="text-emerald-400">${passedNetsCount}</strong> 組迴路；${totalShortsCount > 0 ? `偵測到 <strong class="text-rose-400">${totalShortsCount}</strong> 處跨節點短路／誤接（畫布已用紅色閃爍標示）。` : '尚有部分迴路未完全連通，請參考下方逐項檢修清單。'}</p>`;
+        summaryBanner.innerHTML = `
+          <p class="font-bold text-rose-400 text-sm">🔍 檢修診斷結果（完成度 ${percentage}%）：</p>
+          <p>已完成 <strong class="text-emerald-400">${passedNetsCount}</strong> / ${MERGED_NETS.length} 組迴路；異常導線 <strong class="text-rose-400">${errorWireCount}</strong> 條；${totalShortsCount > 0 ? `偵測到 <strong class="text-rose-400">${totalShortsCount}</strong> 處跨節點短路／誤接（畫布已用紅色閃爍標示）。` : '尚有部分迴路未完全連通，請參考下方逐項檢修清單。'}</p>
+        `;
       }
 
       renderDiagnosticList(results);
@@ -1754,17 +1781,34 @@
           icon = '⚠️';
           statusTag = '<span class="text-amber-400 font-bold">部分接通</span>';
         }
+        const isComplete = item.status === 'complete';
+        const expectedNames = item.net.nodes.map(id => TERMINAL_MAP[id]?.label || id).join('、');
+        const connectedCount = (item.connectedNodes || []).length;
+        const totalCount = item.net.nodes.length;
         const missingNames = item.missingNodes.map(id => TERMINAL_MAP[id]?.label || id).join('、');
         const foreignNames = item.foreignNodes.map(id => TERMINAL_MAP[id]?.label || id).join('、');
+        const badWiresHtml = item.badWireDetails && item.badWireDetails.length > 0
+          ? `<p class="text-[11px] text-rose-300">錯誤導線：${item.badWireDetails.join('；')}</p>`
+          : '';
+        const requiredHtml = !isComplete
+          ? `<p class="text-[10.5px] text-slate-400">應連端子：${expectedNames}</p>`
+          : '';
+        const progressHtml = !isComplete
+          ? `<p class="text-[10.5px] text-slate-400">已連通節點：${connectedCount} / ${totalCount}</p>`
+          : '';
+
         html += `
           <div class="border ${borderClass} rounded-lg p-2.5 space-y-1 transition">
             <div class="flex items-start justify-between gap-2">
               <span class="font-bold text-slate-200 leading-snug">${icon} ${item.net.name}</span>
               <span class="shrink-0 text-[11px]">${statusTag}</span>
             </div>
+            ${requiredHtml}
+            ${progressHtml}
             ${item.customDetailMsg ? `<p class="text-[11px] ${item.status === 'short' ? 'text-rose-300' : 'text-amber-300'}">${item.customDetailMsg}</p>` : ''}
             ${!item.customDetailMsg && (item.status === 'partial' || item.status === 'missing') ? `<p class="text-[11px] text-amber-300">尚缺連接：${missingNames}</p>` : ''}
             ${!item.customDetailMsg && item.status === 'short' ? `<p class="text-[11px] text-rose-300">異常並接端子：${foreignNames}</p>` : ''}
+            ${badWiresHtml}
           </div>
         `;
       });
@@ -1992,8 +2036,10 @@
       renderDiagnosticList(MERGED_NETS.map(net => ({
         net,
         status: 'missing',
+        connectedNodes: [],
         missingNodes: net.nodes,
         foreignNodes: [],
+        badWireDetails: [],
         customDetailMsg: ''
       })));
     });
