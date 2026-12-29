@@ -927,7 +927,7 @@
         demoWires: [['TB2_PE', 'GND_BUS_2'], ['GND_CHASSIS', 'GND_BUS_3']]
       },
 
-      // --- 階段 2：控制電源、保護與過門端子台（維持不變） ---
+      // --- 階段 2：控制電源、保護與過門端子台（已完全分側） ---
       {
         id: 'NET_APR_DF1',
         name: 'APR 保護輸出：APR(5) & DF1(上)',
@@ -942,7 +942,7 @@
         errorSignature: 'DF1(下)&KA1(1)&KM1(13)&過門端子1(器具板側)',
         stage: 2,
         color: '#facc15',
-        nodes: ['DF1_OUT', 'KA1_1', 'KM1_13', 'TB_1_L', 'TB_1_R'],
+        nodes: ['DF1_OUT', 'KA1_1', 'KM1_13', 'TB_1_L'],
         demoWires: [
           ['DF1_OUT', 'KA1_1'],
           ['KA1_1', 'KM1_13'],
@@ -964,7 +964,7 @@
         errorSignature: 'DF2(下)&KA1(7)&KA3(7)&KA2(7)&F1(96)&HC2&TS(AC2)&過門端子2(器具板側)',
         stage: 2,
         color: '#facc15',
-        nodes: ['DF2_OUT', 'KA1_7', 'KA3_7', 'KA2_7', 'F1_96', 'HC_2', 'TS_AC2', 'TB_2_L', 'TB_2_R'],
+        nodes: ['DF2_OUT', 'KA1_7', 'KA3_7', 'KA2_7', 'F1_96', 'HC_2', 'TS_AC2', 'TB_2_L'],
         demoWires: [
           ['DF2_OUT', 'KA1_7'],
           ['KA1_7', 'KA3_7'],
@@ -1062,16 +1062,17 @@
       {
         id: 'NET_KA1_COIL',
         name: 'KA1激磁迴路',
-        errorSignature: '過門端子6(器具板側)&KA3(8)&PS(C)&TS(AC1)&TS(C)&KA2(1)',
+        errorSignature: '過門端子6(器具板側)&KA1(2)&PS(C)&TS(AC1)&TS(C)&KA2(8)&KA3(8)',
         stage: 3,
         color: '#facc15',
-        nodes: ['TB_6_L', 'KA3_8', 'PS_C', 'TS_AC1', 'TS_C', 'KA2_1'],
+        nodes: ['TB_6_L', 'KA1_2', 'PS_C', 'TS_AC1', 'TS_C', 'KA2_8', 'KA3_8'],
         demoWires: [
-          ['TB_6_L', 'KA3_8'],
-          ['KA3_8', 'PS_C'],
+          ['TB_6_L', 'KA1_2'],
+          ['KA1_2', 'PS_C'],
           ['PS_C', 'TS_AC1'],
           ['TS_AC1', 'TS_C'],
-          ['TS_C', 'KA2_1']
+          ['TS_C', 'KA2_8'],
+          ['KA2_8', 'KA3_8']
         ]
       },
       {
@@ -1152,19 +1153,19 @@
       {
         id: 'NET_KM1_DRIVE',
         name: '主接觸器KM1激磁',
-        errorSignature: 'KA2(4)&HC1&KM1(A1)',
+        errorSignature: '過門端子HC1&KM1(A1)&KA2(4)',
         stage: 3,
         color: '#facc15',
-        nodes: ['KA2_4', 'HC_1', 'KM1_A1'],
+        nodes: ['HC_1', 'KM1_A1', 'KA2_4'],
         demoWires: [
-          ['KA2_4', 'HC_1'],
-          ['HC_1', 'KM1_A1']
+          ['HC_1', 'KM1_A1'],
+          ['KM1_A1', 'KA2_4']
         ]
       },
       {
         id: 'NET_OVERLOAD_PROTECT',
         name: '過載保護',
-        errorSignature: 'KM1(A2)&TH-RY(95)',
+        errorSignature: 'KM1(A2)&F1(95)',
         stage: 3,
         color: '#facc15',
         nodes: ['KM1_A2', 'F1_95'],
@@ -1182,11 +1183,11 @@
       {
         id: 'NET_PL6_OVERHEAT',
         name: '過熱指示燈PL6',
-        errorSignature: 'KA2(8)&過門端子10(器具板側)',
+        errorSignature: 'KA2(6)&過門端子10(器具板側)',
         stage: 4,
         color: '#facc15',
-        nodes: ['KA2_8', 'TB_10_L'],
-        demoWires: [['KA2_8', 'TB_10_L']]
+        nodes: ['TB_10_L', 'KA2_6'],
+        demoWires: [['KA2_6', 'TB_10_L']]
       },
       {
         id: 'NET_PL6_OVERHEAT_PANEL',
@@ -1220,11 +1221,12 @@
       ['KA1_4', 'TB_3_L', 'TB_3_R', 'PL1_1'],
       ['KM1_14', 'TB_4_L', 'TB_4_R', 'PL2_1'],
       ['KA1_3', 'TB_5_L', 'TB_5_R', 'PB1_NO2', 'PB2_NC1'],
-      ['PB2_NC2', 'TB_6_R', 'TB_6_L', 'KA3_8', 'PS_C', 'TS_AC1', 'TS_C', 'KA2_1', 'KA3_5'],
+      ['PB2_NC2', 'TB_6_R', 'TB_6_L', 'KA1_2', 'PS_C', 'TS_AC1', 'TS_C', 'KA2_8', 'KA3_8'],
       ['KA3_6', 'TB_7_L', 'TB_7_R', 'PL3_1'],
       ['PS_A', 'KA3_2', 'TB_8_L', 'TB_8_R', 'PL4_1'],
       ['KM1_54', 'TB_9_L', 'TB_9_R', 'PL5_1'],
-      ['KA2_8', 'TB_10_L', 'TB_10_R', 'PL6_1']
+      ['KA2_6', 'TB_10_L', 'TB_10_R', 'PL6_1'],
+      ['KA3_5', 'KA2_1']
     ];
 
     // 確保各迴路節點唯一；所有分側迴路保留原始 _L / _R 定義不強制合併
@@ -1835,7 +1837,7 @@
     }
 
     /**
-     * 查詢兩個端子是否屬於同一個合法等效群組（含過門端子兩側及共用節點 KA2_1）
+     * 查詢兩個端子是否屬於同一個合法等效群組（含過門端子兩側及共用節點）
      */
     function areTerminalsInSameAllowedGroup(idA, idB) {
       if (idA === idB) return true;
@@ -1846,7 +1848,7 @@
     }
 
     /**
-     * 圖論連通分量智慧批改引擎（支援過門端子 1~10 器具板側/面板側獨立檢查）
+     * 圖論連通分量智慧批改引擎（過門端子 1~10 器具板側與面板側完全切割獨立判斷）
      */
     function checkWiring() {
       clearGradingHighlights();
@@ -1888,7 +1890,7 @@
         }
       });
 
-      // 2. 建立單側局部連通圖（不包含過門端子左右側橋接，讓 1~10 器具板側與面板側獨立檢查）
+      // 2. 建立單側局部連通圖（不包含過門端子左右側橋接，讓 1~10 器具板側與面板側完全獨立診斷）
       const sideAdj = new Map();
       TERMINALS.forEach(t => sideAdj.set(t.id, new Set()));
       INTERNAL_SHORTS.forEach(([u, v]) => {
@@ -1929,16 +1931,10 @@
 
       MERGED_NETS.forEach(net => {
         const useSideCheck = SIDE_CHECK_NET_IDS.has(net.id);
-        const checkNodes = useSideCheck
-          ? net.nodes.filter(nid => {
-              if (net.id === 'NET_CTRL_L1') return nid !== 'TB_1_R';
-              if (net.id === 'NET_CTRL_L2') return nid !== 'TB_2_R';
-              return true;
-            })
-          : net.nodes;
-
+        const checkNodes = net.nodes;
         const activeCompMap = useSideCheck ? sideCompMap : compIdMap;
         const targetComp = activeCompMap.get(checkNodes[0]);
+
         const missingNodes = [];
         checkNodes.forEach(nid => {
           if (activeCompMap.get(nid) !== targetComp) {
@@ -1946,18 +1942,17 @@
           }
         });
 
-        // 全域短路偵測使用完整連通分量 compIdMap，並納入所有合法的等效群組（如過門端子兩側與共用 KA2_1）
-        const fullTargetComp = compIdMap.get(checkNodes[0]);
-        const allowedFullNodes = new Set(net.nodes);
+        // 短路偵測：分側迴路使用 sideCompMap（完全切割器具板側與面板側），一般迴路使用 compIdMap
+        const allowedNodes = new Set(checkNodes);
         EQUIVALENT_GROUPS.forEach(group => {
           if (checkNodes.some(nid => group.includes(nid))) {
-            group.forEach(id => allowedFullNodes.add(id));
+            group.forEach(id => allowedNodes.add(id));
           }
         });
 
         const foreignNodes = [];
-        compIdMap.forEach((cid, tid) => {
-          if (cid === fullTargetComp && !allowedFullNodes.has(tid)) {
+        activeCompMap.forEach((cid, tid) => {
+          if (cid === targetComp && !allowedNodes.has(tid)) {
             foreignNodes.push(tid);
           }
         });
@@ -2052,12 +2047,20 @@
         });
       });
 
-      // 導線著色檢查：只要導線兩端屬於同一合法等效群組且無接地異常，即標記為正確
+      // 導線著色檢查：分側獨立判定，避免面板側或器具板側的誤接導線互相影響
       const groundResult = results.find(r => r.net.id === 'NET_GROUND');
       wires.forEach(w => {
         const isGroundWire = ['GND_BUS_1', 'GND_BUS_2', 'GND_BUS_3', 'GND_BUS_4', 'GND_CHASSIS', 'TB2_PE']
           .some(id => w.from === id || w.to === id);
-        const sameAllowedGroup = areTerminalsInSameAllowedGroup(w.from, w.to);
+
+        const sameSideNet = MERGED_NETS.some(net =>
+          SIDE_CHECK_NET_IDS.has(net.id) &&
+          net.nodes.includes(w.from) &&
+          net.nodes.includes(w.to)
+        );
+        const sameAllowedGroup = sameSideNet || areTerminalsInSameAllowedGroup(w.from, w.to);
+
+        // 若導線直接跨接不同側或非等效節點，標示為錯誤；但不污染對側已正確接好的導線與診斷狀態
         if (!sameAllowedGroup) {
           w.status = 'error';
           errorTerminalIds.add(w.from);
@@ -2160,7 +2163,7 @@
               <span class="font-bold text-slate-200 leading-snug">${icon} ${item.net.name}</span>
               <span class="shrink-0 text-[11px]">${statusTag}</span>
             </div>
-            ${item.status === 'short' ? errorSpecLine : ''}
+            ${item.status !== 'complete' ? errorSpecLine : ''}
             ${item.customDetailMsg ? `<p class="text-[11px] ${item.status === 'short' ? 'text-rose-300' : 'text-amber-300'}">${item.customDetailMsg}</p>` : ''}
             ${!item.customDetailMsg && (item.status === 'partial' || item.status === 'missing') ? `<p class="text-[11px] ${item.net.id === 'NET_START_BUTTON' || item.net.id === 'NET_PL1_6_COMMON' ? 'text-rose-300 font-medium' : 'text-amber-300'}">${missingDetailText}</p>` : ''}
             ${!item.customDetailMsg && item.status === 'short' ? `<p class="text-[11px] text-rose-300">異常並接端子：${foreignNames}</p>` : ''}

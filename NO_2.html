@@ -571,8 +571,8 @@
               <div class="text-left text-xs bg-slate-100 p-4 rounded-lg border border-slate-300 space-y-1.5 leading-relaxed">
                 <p><strong>1. 主電路：</strong>NFB1(R,S,T) → MC1F/MC1R/MC2(1L1,3L2,5L3)；MC1F(2T1-4T2-6T3) 與 MC1R(6T3-4T2-2T1) 換相後經 TH-RY(2T1,4T2,6T3) 接至 TB1(U,V,W)；MC2(2T1,4T2,6T3) 接至 TB2(H1,H2,H3)。</p>
                 <p><strong>2. 過門 A (控制火線 L1)：</strong>[器具板側] NFB2(下左) — MC1F(13NO) — A下排；[面板側] A上排 — WL(上) — RL(上) — COS1(b上) — COS1(a上)。</p>
-                <p><strong>3. 過門 B (控制共線 L2)：</strong>[器具板側] NFB2(下右) — TH-RY(95,97) — Temp(8) — MC2(A2) — B下排；[面板側] B上排 — WL(下) — YL(下)。</p>
-                <p><strong>4. 過門 C (過載燈)：</strong>[器具板側] TH-RY(98) — C下排；[面板側] C上排 — RL(下)。</p>
+                <p><strong>3. 過門 B (控制共線 L2)：</strong>[器具板側] NFB2(下右) — MC2(A2) — Temp(8) — TH-RY(98,96) — B下排；[面板側] B上排 — WL(下) — YL(下)。</p>
+                <p><strong>4. 過門 C (過載燈)：</strong>[器具板側] TH-RY(97) — C下排；[面板側] C上排 — RL(下)。</p>
                 <p><strong>5. 過門 D / E (正反轉互鎖)：</strong>[D器具板側] MC1F(21NC) — D下排；[D面板側] COS1(b下) — COS2(a上) 與 D上排 — COS2(a下)；[E器具板側] MC1R(21NC) — E下排；[E面板側] E上排 — COS1(a下)。</p>
                 <p><strong>6. 過門 F (溫控加熱)：</strong>MC1F(14NO) — Temp(7) — Temp(6 COM)；[F器具板側] Temp(4 NO) — MC2(A1) — F下排；[F面板側] F上排 — YL(上)。</p>
               </div>
@@ -894,15 +894,16 @@
       },
       {
         id: 'NET_CTRL_B_APPLIANCE',
-        name: '【器具板側】節點 B 控制共線 L2：NFB2(下右) — TH-RY(95) — Temp(8) — MC2(A2) — 過門端子台B(下排/器具板側)',
+        name: '【器具板側】節點 B 控制共線 L2：NFB2(下右) — MC2(A2) — Temp(8) — TH-RY(98) — TH-RY(96) — 過門端子台B(下排/器具板側)',
         stage: 2,
         color: '#facc15',
-        nodes: ['NFB2_L2_OUT', 'TH_95', 'TEMP_8', 'MC2_A2', 'TB_B_B'],
+        nodes: ['NFB2_L2_OUT', 'MC2_A2', 'TEMP_8', 'TH_98', 'TH_96', 'TB_B_B'],
         demoWires: [
-          ['NFB2_L2_OUT', 'TH_95'],
-          ['NFB2_L2_OUT', 'TEMP_8'],
-          ['TEMP_8', 'MC2_A2'],
-          ['TEMP_8', 'TB_B_B']
+          ['NFB2_L2_OUT', 'MC2_A2'],
+          ['MC2_A2', 'TEMP_8'],
+          ['TEMP_8', 'TB_B_B'],
+          ['NFB2_L2_OUT', 'TH_98'],
+          ['TH_98', 'TH_96']
         ]
       },
       {
@@ -917,20 +918,12 @@
         ]
       },
       {
-        id: 'NET_TH97_JUMP',
-        name: 'TH-RY 共用接點跳線：TH-RY(95) — TH-RY(97)',
-        stage: 2,
-        color: '#facc15',
-        nodes: ['TH_95', 'TH_97'],
-        demoWires: [['TH_95', 'TH_97']]
-      },
-      {
         id: 'NET_OVERLOAD_C_APPLIANCE',
-        name: '【器具板側】節點 C 過載接點：TH-RY(98) — 過門端子台C(下排/器具板側)',
+        name: '【器具板側】節點 C 過載接點：TH-RY(97) — 過門端子台C(下排/器具板側)',
         stage: 2,
         color: '#facc15',
-        nodes: ['TH_98', 'TB_C_B'],
-        demoWires: [['TH_98', 'TB_C_B']]
+        nodes: ['TH_97', 'TB_C_B'],
+        demoWires: [['TH_97', 'TB_C_B']]
       },
       {
         id: 'NET_OVERLOAD_C_PANEL',
@@ -942,12 +935,12 @@
       },
       {
         id: 'NET_TH96_COMMON',
-        name: '【器具板側】風車線圈共線：TH-RY(96) — MC1F(A2) — MC1R(A2)',
+        name: '【器具板側】風車線圈共線：TH-RY(95) — MC1F(A2) — MC1R(A2)',
         stage: 2,
         color: '#facc15',
-        nodes: ['TH_96', 'MC1F_A2', 'MC1R_A2'],
+        nodes: ['TH_95', 'MC1F_A2', 'MC1R_A2'],
         demoWires: [
-          ['TH_96', 'MC1F_A2'],
+          ['TH_95', 'MC1F_A2'],
           ['MC1F_A2', 'MC1R_A2']
         ]
       },
@@ -1380,12 +1373,20 @@
         gy = Math.round(y / GRID_STEP);
       } else if (tid === 'TH_98' || tid === 'TH_97' || tid === 'TH_95') {
         const isTh98ToTcb = (tid === 'TH_98' && otherTid === 'TB_C_B');
+        const isTh97ToTcb = (tid === 'TH_97' && otherTid === 'TB_C_B');
         const laneY = clampY(684 + (tid === 'TH_98' ? 0 : tid === 'TH_97' ? -4 : -8));
-        const exitX = isTh98ToTcb ? 330 : 350;
-        const corridorY = clampY((isTh98ToTcb ? 755 : 745) + trackOffset);
-        exitPts = [{ x, y: laneY }, { x: exitX, y: laneY }, { x: exitX, y: corridorY }];
-        gx = Math.round(exitX / GRID_STEP);
-        gy = Math.round(corridorY / GRID_STEP);
+        if (isTh97ToTcb) {
+          const corridorY = clampY(755 + trackOffset);
+          exitPts = [{ x, y: corridorY }];
+          gx = Math.round(x / GRID_STEP);
+          gy = Math.round(corridorY / GRID_STEP);
+        } else {
+          const exitX = isTh98ToTcb ? 330 : 350;
+          const corridorY = clampY((isTh98ToTcb ? 755 : 745) + trackOffset);
+          exitPts = [{ x, y: laneY }, { x: exitX, y: laneY }, { x: exitX, y: corridorY }];
+          gx = Math.round(exitX / GRID_STEP);
+          gy = Math.round(corridorY / GRID_STEP);
+        }
       } else if (tid === 'TH_96') {
         const exitX = 540;
         const corridorY = clampY(745 + trackOffset);
@@ -1484,6 +1485,42 @@
             { x: 1040, y: 862 },
             { x: 1040, y: 150 },
             { x: 864, y: 150 },
+            { x: 864, y: 98 }
+          ]
+        ];
+        for (const cand of candidateRoutes) {
+          const cleanedCand = simplifyOrthogonalPoints(cand);
+          if (!pathHasObstacleCrossing(cleanedCand)) {
+            return cleanedCand;
+          }
+        }
+        return simplifyOrthogonalPoints(candidateRoutes[0]);
+      }
+
+      const isTargetTh97Tcb =
+        (fromId === 'TH_97' && toId === 'TB_C_B') ||
+        (fromId === 'TB_C_B' && toId === 'TH_97');
+
+      // 僅針對 TH-RY(97) 與 過門端子台C(下排/器具板側) 修正走線：
+      // 走安全外圍正交走廊，完全避開 NFB2、MC1F/MC1R/MC2 與 Temp 溫控器（含感溫棒）
+      if (isTargetTh97Tcb) {
+        const candidateRoutes = [
+          [
+            { x: 425, y: 696 },
+            { x: 425, y: 755 },
+            { x: 738, y: 755 },
+            { x: 738, y: 395 },
+            { x: 1035, y: 395 },
+            { x: 1035, y: 145 },
+            { x: 864, y: 145 },
+            { x: 864, y: 98 }
+          ],
+          [
+            { x: 425, y: 696 },
+            { x: 425, y: 755 },
+            { x: 1042, y: 755 },
+            { x: 1042, y: 145 },
+            { x: 864, y: 145 },
             { x: 864, y: 98 }
           ]
         ];
