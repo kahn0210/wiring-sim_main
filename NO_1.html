@@ -425,7 +425,7 @@
         <div id="summaryBanner" class="bg-slate-900/80 border border-slate-700 rounded-lg p-3 text-slate-300 space-y-1.5 leading-relaxed">
           <p class="font-bold text-amber-400">💡 判斷說明：</p>
           <p>1. <strong class="text-white">圖論連通分量批改</strong>：同一節點內不論並接順序，只要全部連通且無跨節點短路，點擊上方「檢查配線 (批改)」即判定通過。</p>
-          <p>2. 器具板與面板元件須透過右側 <strong class="text-sky-400">A ~ G 過門端子台</strong> 進行跨區轉接。</p>
+          <p>2. 過門端子台 <strong class="text-sky-400">A ~ G</strong> 的「器具板側節點」與「<span class="text-amber-300">[面板側]</span>節點」已完全切割獨立判斷；若一側正確、另一側錯誤，只會顯示錯誤側的異常。</p>
         </div>
 
         <!-- 迴路清單預覽 -->
@@ -479,7 +479,7 @@
         <!-- 電路圖檢視舞台 -->
         <div id="schemViewport" class="relative flex-1 bg-slate-900 overflow-hidden flex items-center justify-center cursor-grab">
           <div id="schemStage" class="relative origin-center transition-transform duration-75 shadow-2xl bg-white">
-            <img id="schematicOriginalImg" src="電路圖(1).png" alt="第一題單相感應電動機正反轉控制電路圖" class="block max-w-none select-none pointer-events-none" draggable="false" />
+            <img id="schematicOriginalImg" src="電路圖(1).png" onerror="this.src='https://placehold.co/900x600/1e293b/cbd5e1?text=第一題控制電路圖+(請確認+電路圖(1).png+位於同目錄)'" alt="第一題單相感應電動機正反轉控制電路圖" class="block max-w-none select-none pointer-events-none" draggable="false" />
             <canvas id="schemMarkCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
           </div>
 
@@ -690,22 +690,16 @@
 
     /**
      * 元件內部固有導通短接對
+     * 已移除過門端子台 A~G 兩側短接，使器具板側與面板側診斷完全獨立
      */
     const INTERNAL_SHORTS = [
-      ['TB_A_L', 'TB_A_R'],
-      ['TB_B_L', 'TB_B_R'],
-      ['TB_C_L', 'TB_C_R'],
-      ['TB_D_L', 'TB_D_R'],
-      ['TB_E_L', 'TB_E_R'],
-      ['TB_F_L', 'TB_F_R'],
-      ['TB_G_L', 'TB_G_R'],
       ['GND_BUS_1', 'GND_BUS_2'],
       ['GND_BUS_2', 'GND_BUS_3'],
       ['GND_BUS_3', 'GND_BUS_4']
     ];
 
     /**
-     * 標準等電位節點網表與四階段示範配線
+     * 標準等電位節點網表與四階段示範配線（共 33 組節點）
      */
     const REQUIRED_NETS = [
       {
@@ -795,11 +789,19 @@
       },
       {
         id: 'NET_CTRL_A',
-        name: '節點 A：F1(下) & 過門端子台A(器具板側)，過門端子台A(面板側) & EMS(11) & EMS(23)',
+        name: '節點 A：F1(下) & 過門端子台A(器具板側)',
         stage: 2,
         color: '#facc15',
-        nodes: ['F1_OUT', 'TB_A_L', 'TB_A_R', 'EMS_11', 'EMS_23'],
-        demoWires: [['F1_OUT', 'TB_A_L'], ['TB_A_R', 'EMS_11'], ['EMS_11', 'EMS_23']]
+        nodes: ['F1_OUT', 'TB_A_L'],
+        demoWires: [['F1_OUT', 'TB_A_L']]
+      },
+      {
+        id: 'NET_CTRL_A_PANEL',
+        name: '[面板側]節點 A：過門端子台A(面板側) & EMS(11) & EMS(23)',
+        stage: 2,
+        color: '#facc15',
+        nodes: ['TB_A_R', 'EMS_11', 'EMS_23'],
+        demoWires: [['TB_A_R', 'EMS_11'], ['EMS_11', 'EMS_23']]
       },
       {
         id: 'NET_EMS_LAMP',
@@ -811,36 +813,51 @@
       },
       {
         id: 'NET_CTRL_G',
-        name: '節點 G：F2(下) & TH-RY(95) & 過門端子台G(器具板側)，過門端子台G(面板側) & EMS(X2)',
+        name: '節點 G：F2(下) & TH-RY(95) & 過門端子台G(器具板側)',
         stage: 2,
         color: '#facc15',
-        nodes: ['F2_OUT', 'TH_95', 'TB_G_L', 'TB_G_R', 'EMS_X2'],
-        demoWires: [['F2_OUT', 'TH_95'], ['F2_OUT', 'TB_G_L'], ['TB_G_R', 'EMS_X2']]
+        nodes: ['F2_OUT', 'TH_95', 'TB_G_L'],
+        demoWires: [['F2_OUT', 'TH_95'], ['F2_OUT', 'TB_G_L']]
+      },
+      {
+        id: 'NET_CTRL_G_PANEL',
+        name: '[面板側]節點 G：過門端子台G(面板側) & EMS(X2)',
+        stage: 2,
+        color: '#facc15',
+        nodes: ['TB_G_R', 'EMS_X2'],
+        demoWires: [['TB_G_R', 'EMS_X2']]
       },
       {
         id: 'NET_CTRL_B',
-        name: '節點 B：X2(1) & MCR(21) & 過門端子台B(器具板側)，過門端子台B(面板側) & EMS(12) & PB1-NC1',
+        name: '節點 B：X2(1) & MCR(21) & 過門端子台B(器具板側)',
         stage: 2,
         color: '#facc15',
-        nodes: ['X2_1', 'MCR_21', 'TB_B_L', 'TB_B_R', 'EMS_12', 'PB1_NC1'],
-        demoWires: [
-          ['X2_1', 'MCR_21'],
-          ['X2_1', 'TB_B_L'],
-          ['TB_B_R', 'EMS_12'],
-          ['EMS_12', 'PB1_NC1']
-        ]
+        nodes: ['X2_1', 'MCR_21', 'TB_B_L'],
+        demoWires: [['X2_1', 'MCR_21'], ['X2_1', 'TB_B_L']]
+      },
+      {
+        id: 'NET_CTRL_B_PANEL',
+        name: '[面板側]節點 B：過門端子台B(面板側) & EMS(12) & PB1-NC1',
+        stage: 2,
+        color: '#facc15',
+        nodes: ['TB_B_R', 'EMS_12', 'PB1_NC1'],
+        demoWires: [['TB_B_R', 'EMS_12'], ['EMS_12', 'PB1_NC1']]
       },
       {
         id: 'NET_CTRL_C',
-        name: '節點 C：X1(11) & X3(3) & 過門端子台C(器具板側)，過門端子台C(面板側) & PB1-NC2',
+        name: '節點 C：X1(11) & X3(3) & 過門端子台C(器具板側)',
         stage: 2,
         color: '#facc15',
-        nodes: ['X1_11', 'X3_3', 'TB_C_L', 'TB_C_R', 'PB1_NC2'],
-        demoWires: [
-          ['X1_11', 'X3_3'],
-          ['X3_3', 'TB_C_L'],
-          ['TB_C_R', 'PB1_NC2']
-        ]
+        nodes: ['X1_11', 'X3_3', 'TB_C_L'],
+        demoWires: [['X1_11', 'X3_3'], ['X3_3', 'TB_C_L']]
+      },
+      {
+        id: 'NET_CTRL_C_PANEL',
+        name: '[面板側]節點 C：過門端子台C(面板側) & PB1-NC2',
+        stage: 2,
+        color: '#facc15',
+        nodes: ['TB_C_R', 'PB1_NC2'],
+        demoWires: [['TB_C_R', 'PB1_NC2']]
       },
       {
         id: 'NET_X1_INTERLOCK',
@@ -900,15 +917,19 @@
       },
       {
         id: 'NET_CTRL_D_FWD',
-        name: '節點 D (正轉輸出)：X3(9) & MCF(A1) & 過門端子台D(器具板側)，過門端子台D(面板側) & PL1-左端',
+        name: '節點 D (正轉輸出)：X3(9) & MCF(A1) & 過門端子台D(器具板側)',
         stage: 4,
         color: '#facc15',
-        nodes: ['X3_9', 'MCF_A1', 'TB_D_L', 'TB_D_R', 'PL1_1'],
-        demoWires: [
-          ['X3_9', 'MCF_A1'],
-          ['X3_9', 'TB_D_L'],
-          ['TB_D_R', 'PL1_1']
-        ]
+        nodes: ['X3_9', 'MCF_A1', 'TB_D_L'],
+        demoWires: [['X3_9', 'MCF_A1'], ['X3_9', 'TB_D_L']]
+      },
+      {
+        id: 'NET_CTRL_D_FWD_PANEL',
+        name: '[面板側]節點 D (正轉輸出)：過門端子台D(面板側) & PL1-左端',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_D_R', 'PL1_1'],
+        demoWires: [['TB_D_R', 'PL1_1']]
       },
       {
         id: 'NET_MCR_INTERLOCK',
@@ -920,32 +941,42 @@
       },
       {
         id: 'NET_CTRL_E_REV',
-        name: '節點 E (反轉輸出)：MCF(22) & MCR(A1) & 過門端子台E(器具板側)，過門端子台E(面板側) & PL2-左端',
+        name: '節點 E (反轉輸出)：MCF(22) & MCR(A1) & 過門端子台E(器具板側)',
         stage: 4,
         color: '#facc15',
-        nodes: ['MCF_22', 'MCR_A1', 'TB_E_L', 'TB_E_R', 'PL2_1'],
-        demoWires: [
-          ['MCF_22', 'MCR_A1'],
-          ['MCR_A1', 'TB_E_L'],
-          ['TB_E_R', 'PL2_1']
-        ]
+        nodes: ['MCF_22', 'MCR_A1', 'TB_E_L'],
+        demoWires: [['MCF_22', 'MCR_A1'], ['MCR_A1', 'TB_E_L']]
+      },
+      {
+        id: 'NET_CTRL_E_REV_PANEL',
+        name: '[面板側]節點 E (反轉輸出)：過門端子台E(面板側) & PL2-左端',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_E_R', 'PL2_1'],
+        demoWires: [['TB_E_R', 'PL2_1']]
       },
       {
         id: 'NET_CTRL_F_COMMON',
-        name: '節點 F (控制共線)：TH-RY(96) & X1/X2/X3(10) & MCF(A2) & MCR(A2) & 過門端子台F(器具板側)，過門端子台F(面板側) & PL1/PL2-右端',
+        name: '節點 F (控制共線)：TH-RY(96) & X1/X2/X3(10) & MCF(A2) & MCR(A2) & 過門端子台F(器具板側)',
         stage: 4,
         color: '#facc15',
-        nodes: ['TH_96', 'X1_10', 'X2_10', 'X3_10', 'MCF_A2', 'MCR_A2', 'TB_F_L', 'TB_F_R', 'PL1_2', 'PL2_2'],
+        nodes: ['TH_96', 'X1_10', 'X2_10', 'X3_10', 'MCF_A2', 'MCR_A2', 'TB_F_L'],
         demoWires: [
           ['TH_96', 'MCF_A2'],
           ['MCF_A2', 'MCR_A2'],
           ['MCR_A2', 'X1_10'],
           ['X1_10', 'X2_10'],
           ['X2_10', 'X3_10'],
-          ['X3_10', 'TB_F_L'],
-          ['TB_F_R', 'PL1_2'],
-          ['PL1_2', 'PL2_2']
+          ['X3_10', 'TB_F_L']
         ]
+      },
+      {
+        id: 'NET_CTRL_F_COMMON_PANEL',
+        name: '[面板側]節點 F (控制共線)：過門端子台F(面板側) & PL1/PL2-右端',
+        stage: 4,
+        color: '#facc15',
+        nodes: ['TB_F_R', 'PL1_2', 'PL2_2'],
+        demoWires: [['TB_F_R', 'PL1_2'], ['PL1_2', 'PL2_2']]
       }
     ];
 
@@ -1561,7 +1592,7 @@
     }
 
     /**
-     * 圖論連通分量智慧批改引擎
+     * 圖論連通分量智慧批改引擎（器具板側與面板側完全獨立判斷）
      */
     function checkWiring() {
       clearGradingHighlights();
@@ -1759,7 +1790,7 @@
         badge.textContent = '🎉 100分 合格通過！';
         summaryBanner.innerHTML = `
           <p class="font-bold text-emerald-400 text-sm">🏆 恭喜！全部 ${REQUIRED_NETS.length} 組迴路完全正確！</p>
-          <p>主電路、接地保護迴路、正反轉互鎖邏輯與控制端子台 A~G 跨區配線均符合第一題規範，無任何短路或漏接。</p>
+          <p>主電路、接地保護迴路、正反轉互鎖邏輯與控制端子台 A~G（器具板側與[面板側]）跨區配線均符合第一題規範，無任何短路或漏接。</p>
         `;
       } else {
         badge.className = 'text-xs px-2.5 py-0.5 rounded bg-rose-600 text-white font-bold';
@@ -1853,7 +1884,7 @@
         1: '階段 1：主線路 L1/N1、馬達 R2/S1/S2 與接地保護迴路',
         2: '階段 2：控制電源 F1/F2、EMS、PB1(NC1/NC2) 與過門端子台 A/B/C/G',
         3: '階段 3：X1 / X2 / X3 繼電器互鎖與正反轉互鎖串接',
-        4: '階段 4：完整標準解答（全部 26 組等電位節點已完成配線）'
+        4: `階段 4：完整標準解答（全部 ${REQUIRED_NETS.length} 組等電位節點已完成配線）`
       };
       document.getElementById('statusGuide').innerHTML = `已載入示範 — <strong class="text-amber-400">${stageNames[maxStage]}</strong>`;
     }
