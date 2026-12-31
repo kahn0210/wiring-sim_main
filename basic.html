@@ -230,13 +230,13 @@
 
           <!-- ==================== 灰色線槽區域 ==================== -->
           <g id="wireDuctsLayer" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1.2">
-            <!-- 器具板線槽 -->
             <rect x="235" y="40" width="600" height="30" rx="2" />
             <rect x="35" y="366" width="800" height="30" rx="2" />
             <rect x="805" y="40" width="30" height="676" rx="2" />
             <rect x="35" y="692" width="800" height="30" rx="2" />
+            <!-- 過門端子台下方跨區走線通道（y=726~845） -->
+            <rect x="805" y="726" width="213" height="116" rx="4" fill="#cbd5e1" fill-opacity="0.35" stroke-dasharray="6 4" />
 
-            <!-- 門板操作元件區灰色線槽 -->
             <rect x="988" y="146" width="30" height="528" rx="2" />
             <rect x="1018" y="146" width="440" height="30" rx="2" />
             <rect x="1018" y="294" width="440" height="30" rx="2" />
@@ -321,66 +321,66 @@
             </g>
 
             <!-- 3c. MK-3P Relay -->
-            <g id="compMK3P" transform="translate(450, 158)">
-              <text x="61" y="-8" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="bold">MK-3P Relay</text>
-              <rect x="45" y="149" width="32" height="6" rx="2" fill="#f97316" />
-              <rect x="0" y="0" width="122" height="150" rx="6" fill="#18181b" stroke="#475569" stroke-width="1.5" />
-              <circle cx="61" cy="75" r="24" fill="#27272a" stroke="#52525b" stroke-width="2" />
-              <circle id="mk3pLed" cx="61" cy="75" r="12" fill="#334155" stroke="#0f172a" stroke-width="1.5" />
-              <rect x="57.5" y="70.5" width="7" height="9" rx="1" fill="#09090b" />
+            <g id="compMK3P" transform="translate(444, 158)">
+              <text x="58" y="-8" text-anchor="middle" fill="#1d4ed8" font-size="12" font-weight="bold">MK-3P Relay</text>
+              <rect x="42" y="149" width="32" height="6" rx="2" fill="#f97316" />
+              <rect x="0" y="0" width="116" height="150" rx="6" fill="#18181b" stroke="#475569" stroke-width="1.5" />
+              <circle cx="58" cy="75" r="23" fill="#27272a" stroke="#52525b" stroke-width="2" />
+              <circle id="mk3pLed" cx="58" cy="75" r="12" fill="#334155" stroke="#0f172a" stroke-width="1.5" />
+              <rect x="54.5" y="70.5" width="7" height="9" rx="1" fill="#09090b" />
               <g fill="#f8fafc" font-size="9.5" font-weight="bold" text-anchor="middle">
-                <text x="21" y="36">10</text>
-                <text x="47" y="36">11</text>
-                <text x="73" y="36">1</text>
-                <text x="99" y="36">2</text>
-                <text x="28" y="60">9</text>
-                <text x="94" y="56">3</text>
-                <text x="94" y="100">4</text>
-                <text x="21" y="116">8</text>
-                <text x="47" y="116">7</text>
-                <text x="73" y="116">6</text>
-                <text x="99" y="116">5</text>
+                <text x="20" y="36">10</text>
+                <text x="45" y="36">11</text>
+                <text x="71" y="36">1</text>
+                <text x="96" y="36">2</text>
+                <text x="27" y="60">9</text>
+                <text x="91" y="56">3</text>
+                <text x="91" y="100">4</text>
+                <text x="20" y="116">8</text>
+                <text x="45" y="116">7</text>
+                <text x="71" y="116">6</text>
+                <text x="96" y="116">5</text>
               </g>
             </g>
 
-            <!-- 3d. Timer（腳座左右放大為 width=148，支援 ON Delay / OFF Delay / Y-Δ 下拉選單） -->
-            <g id="compTimer" transform="translate(580, 138)">
+            <!-- 3d. Timer（腳座左右放大為 148，支援 ON Delay / OFF Delay / Y-Δ 模式） -->
+            <g id="compTimer" transform="translate(574, 138)">
               <text x="74" y="-8" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="bold">Timer</text>
               <rect x="56" y="191" width="36" height="8" rx="2" fill="#f97316" />
               <rect x="0" y="0" width="148" height="192" rx="6" fill="#18181b" stroke="#475569" stroke-width="1.5" />
               <rect x="71" y="45" width="6" height="40" rx="1" fill="#ea580c" />
               <rect x="71" y="138" width="6" height="52" rx="1" fill="#ea580c" />
-              <!-- 模式下拉式選單（取代原 ON Delay 文字） -->
-              <foreignObject x="16" y="48" width="116" height="24">
-                <div xmlns="http://www.w3.org/1999/xhtml" class="w-full h-full flex items-center justify-center">
-                  <select id="timerModeSelect" class="w-full h-full bg-slate-900 text-amber-300 border border-slate-500 rounded px-1.5 text-[11px] font-bold text-center outline-none cursor-pointer">
+              <!-- 模式下拉式選單（取代原 ON Delay 字樣） -->
+              <foreignObject x="18" y="44" width="112" height="28">
+                <div xmlns="http://www.w3.org/1999/xhtml" class="flex items-center justify-center w-full h-full">
+                  <select id="timerModeSelect" class="w-full h-full bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/70 rounded px-1.5 text-[11px] font-bold text-center outline-none cursor-pointer shadow">
                     <option value="ON">ON Delay</option>
                     <option value="OFF">OFF Delay</option>
                     <option value="YD">Y-Δ</option>
                   </select>
                 </div>
               </foreignObject>
-              <circle cx="74" cy="108" r="24" fill="#27272a" stroke="#52525b" stroke-width="2" />
-              <circle id="timerLed" cx="74" cy="108" r="12" fill="#334155" stroke="#0f172a" stroke-width="1.5" />
-              <!-- 經過時間顯示（放大框與字體） -->
-              <rect x="6" y="114" width="60" height="28" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1.2" />
-              <text id="timerElapsedText" x="36" y="133" text-anchor="middle" fill="#94a3b8" font-size="14" font-weight="bold" font-family="monospace">0.0s</text>
-              <!-- 設定時間輸入（放大框與字體，1S~10S） -->
-              <foreignObject x="82" y="114" width="60" height="28">
+              <circle cx="74" cy="108" r="22" fill="#27272a" stroke="#52525b" stroke-width="2" />
+              <circle id="timerLed" cx="74" cy="108" r="11" fill="#334155" stroke="#0f172a" stroke-width="1.5" />
+              <!-- 經過時間顯示（放大字體與框體） -->
+              <rect x="6" y="112" width="58" height="28" rx="4" fill="#0f172a" stroke="#475569" stroke-width="1.3" />
+              <text id="timerElapsedText" x="35" y="131" text-anchor="middle" fill="#94a3b8" font-size="13.5" font-weight="bold" font-family="monospace">0.0s</text>
+              <!-- 設定時間（放大字體與框體，1S~10S） -->
+              <foreignObject x="84" y="112" width="58" height="28">
                 <div xmlns="http://www.w3.org/1999/xhtml" class="flex items-center justify-center w-full h-full bg-slate-900 border border-slate-500 rounded px-1">
-                  <input id="timerCanvasInput" type="number" min="1" max="10" step="1" value="3" class="w-10 bg-transparent text-amber-300 text-[13px] font-bold font-mono text-right outline-none" />
+                  <input id="timerCanvasInput" type="number" min="1" max="10" step="1" value="3" class="w-9 bg-transparent text-amber-300 text-[13.5px] font-bold font-mono text-right outline-none" />
                   <span class="text-[12px] text-slate-300 font-bold ml-0.5">S</span>
                 </div>
               </foreignObject>
-              <g fill="#f8fafc" font-size="10.5" font-weight="bold" text-anchor="middle">
-                <text x="20" y="38">6</text>
-                <text x="53" y="38">5</text>
-                <text x="95" y="38">4</text>
-                <text x="128" y="38">3</text>
-                <text x="20" y="160">7</text>
-                <text x="53" y="160">8</text>
-                <text x="95" y="160">1</text>
-                <text x="128" y="160">2</text>
+              <g fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">
+                <text x="22" y="38">6</text>
+                <text x="52" y="38">5</text>
+                <text x="96" y="38">4</text>
+                <text x="126" y="38">3</text>
+                <text x="22" y="160">7</text>
+                <text x="52" y="160">8</text>
+                <text x="96" y="160">1</text>
+                <text x="126" y="160">2</text>
               </g>
             </g>
 
@@ -446,7 +446,7 @@
               <text x="175" y="72" text-anchor="middle" fill="#38bdf8" font-size="8.5" font-weight="bold">21NC</text>
               <text x="175" y="102" text-anchor="middle" fill="#38bdf8" font-size="8.5" font-weight="bold">22NC</text>
               <text x="175" y="132" text-anchor="middle" fill="#d946ef" font-size="8.5" font-weight="bold">14NO</text>
-              <g transform="translate(24, 156)">
+              <g id="th2CompGroup" transform="translate(24, 156)">
                 <rect x="0" y="0" width="144" height="72" rx="3" fill="#18181b" />
                 <text x="76" y="15" text-anchor="middle" fill="#e2e8f0" font-size="10.5" font-weight="bold">TH-RY2</text>
                 <rect id="th2TripLamp" x="10" y="6" width="14" height="14" rx="2" fill="#22c55e" stroke="#14532d" />
@@ -503,20 +503,20 @@
 
             <!-- 7. TB2-1 & TB2-2 -->
             <g transform="translate(248, 766)">
-              <text x="98" y="-6" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="bold">TB2-1 (馬達 1 端子台)</text>
+              <text id="tb21Title" x="98" y="-6" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="bold">TB2-1 (馬達 1 端子台)</text>
               <rect x="0" y="0" width="196" height="68" rx="3" fill="#18181b" stroke="#475569" stroke-width="1.5" />
-              <text x="28"  y="22" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="bold">U1</text>
-              <text x="74"  y="22" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="bold">V1</text>
-              <text x="120" y="22" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">W1</text>
+              <text id="tb21LblU" x="28"  y="22" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="bold">U1</text>
+              <text id="tb21LblV" x="74"  y="22" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="bold">V1</text>
+              <text id="tb21LblW" x="120" y="22" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">W1</text>
               <text x="166" y="22" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="bold">PE</text>
             </g>
 
             <g transform="translate(524, 766)">
-              <text x="98" y="-6" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="bold">TB2-2 (馬達 2 端子台)</text>
+              <text id="tb22Title" x="98" y="-6" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="bold">TB2-2 (馬達 2 端子台)</text>
               <rect x="0" y="0" width="196" height="68" rx="3" fill="#18181b" stroke="#475569" stroke-width="1.5" />
-              <text x="28"  y="22" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="bold">U2</text>
-              <text x="74"  y="22" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="bold">V2</text>
-              <text x="120" y="22" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">W2</text>
+              <text id="tb22LblU" x="28"  y="22" text-anchor="middle" fill="#ef4444" font-size="11" font-weight="bold">U2</text>
+              <text id="tb22LblV" x="74"  y="22" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="bold">V2</text>
+              <text id="tb22LblW" x="120" y="22" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="bold">W2</text>
               <text x="166" y="22" text-anchor="middle" fill="#22c55e" font-size="11" font-weight="bold">PE</text>
             </g>
 
@@ -601,7 +601,7 @@
 
             <!-- 門板第 5 排：IM1 & IM2 -->
             <g transform="translate(1125, 760)">
-              <text x="0" y="-60" text-anchor="middle" fill="#1e293b" font-size="12.5" font-weight="bold">3Φ 三相感應馬達 1 (IM1)</text>
+              <text id="motor1Title" x="0" y="-60" text-anchor="middle" fill="#1e293b" font-size="12.5" font-weight="bold">3Φ 三相感應馬達 1 (IM1)</text>
               <circle cx="0" cy="0" r="46" fill="#1e293b" stroke="#475569" stroke-width="4" />
               <circle cx="0" cy="0" r="37" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
               <g id="motorRotor1">
@@ -656,6 +656,16 @@
       </div>
 
       <div class="p-3.5 space-y-3 overflow-y-auto flex-1 text-xs">
+        <!-- 模式切換（放在手動故障模擬上方） -->
+        <div class="bg-slate-900/70 border border-slate-700 rounded-lg p-3 space-y-2">
+          <div class="font-bold text-indigo-400">🔀 配線模式切換</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnModeNormal" class="py-1.5 rounded font-bold bg-indigo-600 text-white ring-2 ring-indigo-300 transition">一般模式</button>
+            <button id="btnModeYD" class="py-1.5 rounded font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition">Y-Δ 模式</button>
+          </div>
+          <div id="circuitModeDesc" class="text-[11px] text-slate-400">標準雙馬達配置（TH-RY1、TH-RY2 皆顯示）。</div>
+        </div>
+
         <div class="bg-slate-900/70 border border-slate-700 rounded-lg p-3 space-y-2">
           <div class="font-bold text-amber-400">⚙️ 手動故障模擬</div>
           <div class="space-y-1.5">
@@ -665,7 +675,7 @@
             </div>
             <div id="th1StateLabel" class="text-[11px] text-emerald-400">TH-RY1 狀態：正常 (95-96 閉合 / 97-98 斷開)</div>
           </div>
-          <div class="space-y-1.5 pt-1 border-t border-slate-800">
+          <div id="th2FaultSection" class="space-y-1.5 pt-1 border-t border-slate-800">
             <div class="flex gap-2">
               <button id="btnTripTH2" class="flex-1 bg-rose-700/80 hover:bg-rose-600 text-white py-1.5 rounded font-medium transition">TH2 過載跳脫</button>
               <button id="btnResetTH2" class="flex-1 bg-slate-700 hover:bg-slate-600 text-slate-200 py-1.5 rounded font-medium transition">復歸 TH2</button>
@@ -775,27 +785,27 @@
       { id: 'MK2P_3', label: 'MK-2P - 3 (NO)',   x: 414, y: 290, type: 'silver', group: 'control' },
 
       // MK-3P Relay 端子
-      { id: 'MK3P_10', label: 'MK-3P - 10 (線圈)', x: 471, y: 176, type: 'silver', group: 'control' },
-      { id: 'MK3P_11', label: 'MK-3P - 11 (COM)',  x: 497, y: 176, type: 'silver', group: 'control' },
-      { id: 'MK3P_1',  label: 'MK-3P - 1 (COM)',   x: 523, y: 176, type: 'silver', group: 'control' },
-      { id: 'MK3P_2',  label: 'MK-3P - 2 (線圈)',  x: 549, y: 176, type: 'silver', group: 'control' },
-      { id: 'MK3P_9',  label: 'MK-3P - 9 (NO)',    x: 464, y: 214, type: 'silver', group: 'control' },
-      { id: 'MK3P_3',  label: 'MK-3P - 3 (COM)',   x: 558, y: 210, type: 'silver', group: 'control' },
-      { id: 'MK3P_4',  label: 'MK-3P - 4 (NO)',    x: 558, y: 254, type: 'silver', group: 'control' },
-      { id: 'MK3P_8',  label: 'MK-3P - 8 (NC)',    x: 471, y: 290, type: 'silver', group: 'control' },
-      { id: 'MK3P_7',  label: 'MK-3P - 7 (NC)',    x: 497, y: 290, type: 'silver', group: 'control' },
-      { id: 'MK3P_6',  label: 'MK-3P - 6 (NO)',    x: 523, y: 290, type: 'silver', group: 'control' },
-      { id: 'MK3P_5',  label: 'MK-3P - 5 (NC)',    x: 549, y: 290, type: 'silver', group: 'control' },
+      { id: 'MK3P_10', label: 'MK-3P - 10 (線圈)', x: 464, y: 176, type: 'silver', group: 'control' },
+      { id: 'MK3P_11', label: 'MK-3P - 11 (COM)',  x: 489, y: 176, type: 'silver', group: 'control' },
+      { id: 'MK3P_1',  label: 'MK-3P - 1 (COM)',   x: 515, y: 176, type: 'silver', group: 'control' },
+      { id: 'MK3P_2',  label: 'MK-3P - 2 (線圈)',  x: 540, y: 176, type: 'silver', group: 'control' },
+      { id: 'MK3P_9',  label: 'MK-3P - 9 (NO)',    x: 458, y: 214, type: 'silver', group: 'control' },
+      { id: 'MK3P_3',  label: 'MK-3P - 3 (COM)',   x: 549, y: 210, type: 'silver', group: 'control' },
+      { id: 'MK3P_4',  label: 'MK-3P - 4 (NO)',    x: 549, y: 254, type: 'silver', group: 'control' },
+      { id: 'MK3P_8',  label: 'MK-3P - 8 (NC)',    x: 464, y: 290, type: 'silver', group: 'control' },
+      { id: 'MK3P_7',  label: 'MK-3P - 7 (NC)',    x: 489, y: 290, type: 'silver', group: 'control' },
+      { id: 'MK3P_6',  label: 'MK-3P - 6 (NO)',    x: 515, y: 290, type: 'silver', group: 'control' },
+      { id: 'MK3P_5',  label: 'MK-3P - 5 (NC)',    x: 540, y: 290, type: 'silver', group: 'control' },
 
-      // Timer 端子（對應放大後腳座 x=580, width=148）
-      { id: 'TMR_6', label: 'Timer - 6 (限時 NO)', x: 600, y: 158, type: 'silver', group: 'control' },
-      { id: 'TMR_5', label: 'Timer - 5 (限時 NC)', x: 633, y: 158, type: 'silver', group: 'control' },
-      { id: 'TMR_4', label: 'Timer - 4 (瞬時 NC)', x: 675, y: 158, type: 'silver', group: 'control' },
-      { id: 'TMR_3', label: 'Timer - 3 (瞬時 NO)', x: 708, y: 158, type: 'silver', group: 'control' },
-      { id: 'TMR_7', label: 'Timer - 7 (線圈)',    x: 600, y: 311, type: 'silver', group: 'control' },
-      { id: 'TMR_8', label: 'Timer - 8 (限時 COM)', x: 633, y: 311, type: 'silver', group: 'control' },
-      { id: 'TMR_1', label: 'Timer - 1 (瞬時 COM)', x: 675, y: 311, type: 'silver', group: 'control' },
-      { id: 'TMR_2', label: 'Timer - 2 (線圈)',    x: 708, y: 311, type: 'silver', group: 'control' },
+      // Timer 端子（配合 148 寬度與 translate(574, 138)）
+      { id: 'TMR_6', label: 'Timer - 6 (限時 NO)', x: 596, y: 158, type: 'silver', group: 'control' },
+      { id: 'TMR_5', label: 'Timer - 5 (限時 NC)', x: 626, y: 158, type: 'silver', group: 'control' },
+      { id: 'TMR_4', label: 'Timer - 4 (瞬時 NC)', x: 670, y: 158, type: 'silver', group: 'control' },
+      { id: 'TMR_3', label: 'Timer - 3 (瞬時 NO)', x: 700, y: 158, type: 'silver', group: 'control' },
+      { id: 'TMR_7', label: 'Timer - 7 (線圈)',    x: 596, y: 311, type: 'silver', group: 'control' },
+      { id: 'TMR_8', label: 'Timer - 8 (限時 COM)', x: 626, y: 311, type: 'silver', group: 'control' },
+      { id: 'TMR_1', label: 'Timer - 1 (瞬時 COM)', x: 670, y: 311, type: 'silver', group: 'control' },
+      { id: 'TMR_2', label: 'Timer - 2 (線圈)',    x: 700, y: 311, type: 'silver', group: 'control' },
 
       // MC1 + TH-RY1
       { id: 'KM_A1',  label: 'MC1 - 線圈 A1', x: 159, y: 443, type: 'brass', group: 'control' },
@@ -929,6 +939,7 @@
     let wires = [];
     let selectedTerminalId = null;
     let selectedColorMode = 'auto';
+    let circuitMode = 'NORMAL'; // 'NORMAL' | 'YD'
 
     let isPowerOn = false;
     let isNfbOn = false;
@@ -937,17 +948,21 @@
     let isMs3Energized = false;
     let isMk2pEnergized = false;
     let isMk3pEnergized = false;
-    let isTimerEnergized = false;
+
+    // Timer 狀態（支援 ON Delay / OFF Delay / Y-Δ）
     let timerMode = 'ON'; // 'ON' | 'OFF' | 'YD'
+    let isTimerEnergized = false;
     let isTimerTimedOut = false;
     let isTimerTimedNCClosed = true;
     let isTimerTimedNOClosed = false;
-    let isTimerYDInTransition = false;
-    let timerYDTransitionHandle = null;
+    let isYDTransitioning = false;
     let timerDelaySec = 3;
     let timerRemainingSec = 0;
     let timerElapsedSec = 0;
     let timerIntervalHandle = null;
+    let timerOffDelayHandle = null;
+    let timerYDTransitionHandle = null;
+
     let isTh1Tripped = false;
     let isTh2Tripped = false;
     let f1Blown = false;
@@ -980,8 +995,8 @@
       { id: 'Q1',      x: 34,   y: 136, w: 164, h: 209 },
       { id: 'F1_F2',   x: 210,  y: 136, w: 104, h: 206 },
       { id: 'MK2P',    x: 322,  y: 156, w: 112, h: 154 },
-      { id: 'MK3P',    x: 448,  y: 156, w: 126, h: 154 },
-      { id: 'TIMER',   x: 578,  y: 136, w: 152, h: 196 },
+      { id: 'MK3P',    x: 442,  y: 156, w: 120, h: 154 },
+      { id: 'TIMER',   x: 572,  y: 136, w: 152, h: 196 },
       { id: 'MC1',     x: 81,   y: 453, w: 196, h: 150 },
       { id: 'TH_RY1',  x: 105,  y: 599, w: 148, h: 76 },
       { id: 'MC2',     x: 322,  y: 453, w: 196, h: 150 },
@@ -1036,8 +1051,27 @@
       if (x >= 1014 && x <= 1462 && y >= 456 && y <= 494) return true;
       if (x >= 1014 && x <= 1462 && y >= 630 && y <= 668) return true;
 
-      if (x >= 801 && x <= 1022 && y >= 726 && y <= 845) return true;
+      // 過門端子台下方通道（避免直接橫跨 TB 端子台本體）
+      if (x >= 801 && x <= 1022 && y >= 726 && y <= 848) return true;
       return false;
+    }
+
+    function isPanelSideTerminal(id) {
+      if (!id) return false;
+      return (
+        id.startsWith('PL') ||
+        id.startsWith('RL2_') ||
+        id.startsWith('GL2_') ||
+        id.startsWith('YL_') ||
+        id.startsWith('BZ1_') ||
+        id.startsWith('PB') ||
+        id.startsWith('COS_') ||
+        (id.startsWith('TB_') && id.endsWith('_R'))
+      );
+    }
+
+    function isDoorTerminal(id) {
+      return typeof id === 'string' && id.startsWith('TB_') && (id.endsWith('_L') || id.endsWith('_R'));
     }
 
     function getTerminalExitPlan(tid, x, y, offset = 0) {
@@ -1070,6 +1104,34 @@
       } else if (tid.includes('_A1') || tid.includes('_A2') || tid.includes('_1L1') || tid.includes('_3L2') || tid.includes('_5L3')) {
         const ey = clampY(382 + offset);
         exitPts = [{ x, y: ey }];
+        gy = Math.round(ey / GRID_STEP);
+      } else if (/^KM[23]?_(83|71)$/.test(tid)) {
+        // MC 左側上方輔助接點（83NO, 71NC）：先向左再向上進入上方灰色線槽
+        const leftLaneX = clampX(x - 24 + (offset * 0.5));
+        const ey = clampY(382 + offset);
+        exitPts = [{ x: leftLaneX, y }, { x: leftLaneX, y: ey }];
+        gx = Math.round(leftLaneX / GRID_STEP);
+        gy = Math.round(ey / GRID_STEP);
+      } else if (/^KM[23]?_(72|84)$/.test(tid)) {
+        // MC 左側下方輔助接點（72NC, 84NO）：先向左再向下進入下方灰色線槽
+        const leftLaneX = clampX(x - 24 + (offset * 0.5));
+        const ey = clampY(708 + offset);
+        exitPts = [{ x: leftLaneX, y }, { x: leftLaneX, y: ey }];
+        gx = Math.round(leftLaneX / GRID_STEP);
+        gy = Math.round(ey / GRID_STEP);
+      } else if (/^KM[23]?_(13|21)$/.test(tid)) {
+        // MC 右側上方輔助接點（13NO, 21NC）：先向右再向上進入上方灰色線槽
+        const rightLaneX = clampX(x + 24 + (offset * 0.5));
+        const ey = clampY(382 + offset);
+        exitPts = [{ x: rightLaneX, y }, { x: rightLaneX, y: ey }];
+        gx = Math.round(rightLaneX / GRID_STEP);
+        gy = Math.round(ey / GRID_STEP);
+      } else if (/^KM[23]?_(22|14)$/.test(tid)) {
+        // MC 右側下方輔助接點（22NC, 14NO）：先向右再向下進入下方灰色線槽
+        const rightLaneX = clampX(x + 24 + (offset * 0.5));
+        const ey = clampY(708 + offset);
+        exitPts = [{ x: rightLaneX, y }, { x: rightLaneX, y: ey }];
+        gx = Math.round(rightLaneX / GRID_STEP);
         gy = Math.round(ey / GRID_STEP);
       } else if (tid.startsWith('TH_9') || tid.startsWith('TH2_9') || tid.startsWith('TH_U') || tid.startsWith('TH_V') || tid.startsWith('TH_W') || tid.startsWith('TH2_U') || tid.startsWith('TH2_V') || tid.startsWith('TH2_W')) {
         const ey = clampY(708 + offset);
@@ -1115,6 +1177,35 @@
       const startExit = getTerminalExitPlan(fromId, x1, y1, trackOffset);
       const endExit = getTerminalExitPlan(toId, x2, y2, trackOffset);
 
+      const fromPanel = isPanelSideTerminal(fromId);
+      const toPanel = isPanelSideTerminal(toId);
+      const crossesDoorWithoutTB =
+        (fromPanel !== toPanel) && !isDoorTerminal(fromId) && !isDoorTerminal(toId);
+
+      // 底板元件拉線至面板且未經過門端子台時，強制走過門端子台下方通道（y=740~845）
+      if (crossesDoorWithoutTB) {
+        const laneY = 740 + ((wireIndex % 5) * 20); // 740, 760, 780, 800, 820
+        const boardExit = fromPanel ? endExit : startExit;
+        const panelExit = fromPanel ? startExit : endExit;
+        const boardStart = fromPanel ? { x: x2, y: y2 } : { x: x1, y: y1 };
+        const panelEnd = fromPanel ? { x: x1, y: y1 } : { x: x2, y: y2 };
+
+        const ductX = 820 + ((wireIndex % 3) - 1) * 6;
+        const panelDuctX = 1004 + ((wireIndex % 3) - 1) * 6;
+
+        const pts = simplifyOrthogonalPoints([
+          boardStart,
+          ...boardExit.points,
+          { x: ductX, y: boardExit.points.length ? boardExit.points[boardExit.points.length - 1].y : boardStart.y },
+          { x: ductX, y: laneY },
+          { x: panelDuctX, y: laneY },
+          { x: panelDuctX, y: panelExit.points.length ? panelExit.points[0].y : panelEnd.y },
+          ...panelExit.points,
+          panelEnd
+        ]);
+        return fromPanel ? pts.reverse() : pts;
+      }
+
       const startKey = (r, c, dir) => (r * GRID_COLS + c) * 5 + dir;
       const gScore = new Map();
       const parent = new Map();
@@ -1128,7 +1219,7 @@
       let bestEndState = null;
       let iterations = 0;
 
-      while (openList.length > 0 && iterations++ < 15000) {
+      while (openList.length > 0 && iterations++ < 18000) {
         let minIdx = 0;
         for (let i = 1; i < openList.length; i++) {
           if (openList[i].f < openList[minIdx].f) minIdx = i;
@@ -1154,8 +1245,12 @@
           const wx = nc * GRID_STEP;
           const wy = nr * GRID_STEP;
           const inDuct = isInGrayDuct(wx, wy);
-          const stepCost = inDuct ? 0.15 : 4.2;
-          const turnCost = (curr.dir !== 4 && curr.dir !== d) ? 2.4 : 0;
+          const isControlWire =
+            (TERMINAL_MAP[fromId]?.group === 'control' && TERMINAL_MAP[toId]?.group === 'control') ||
+            isPanelSideTerminal(fromId) || isPanelSideTerminal(toId);
+          // 強化控制線路優先走在灰色線槽區域
+          const stepCost = inDuct ? (isControlWire ? 0.03 : 0.08) : (isControlWire ? 16.0 : 8.5);
+          const turnCost = (curr.dir !== 4 && curr.dir !== d) ? 2.2 : 0;
           const ng = curr.g + stepCost + turnCost;
           const nKey = startKey(nr, nc, d);
 
@@ -1163,7 +1258,7 @@
             gScore.set(nKey, ng);
             parent.set(nKey, { r: curr.r, c: curr.c, dir: curr.dir });
             const nh = Math.abs(nc - endExit.gx) + Math.abs(nr - endExit.gy);
-            openList.push({ r: nr, c: nc, dir: d, g: ng, f: ng + nh * 0.9 });
+            openList.push({ r: nr, c: nc, dir: d, g: ng, f: ng + nh * 0.95 });
           }
         }
       }
@@ -1343,8 +1438,22 @@
     function showTooltip(tid) {
       const t = TERMINAL_MAP[tid];
       if (!t) return;
-      tooltipText.textContent = t.label;
-      const w = Math.max(120, t.label.length * 10 + 20);
+      let displayLabel = t.label;
+      if (circuitMode === 'YD') {
+        const ydMap = {
+          TB2_U_IN:   'TB2-1 - U (IM1 Y-Δ 相位側)',
+          TB2_V_IN:   'TB2-1 - V (IM1 Y-Δ 相位側)',
+          TB2_W_IN:   'TB2-1 - W (IM1 Y-Δ 相位側)',
+          TB2_PE_IN:  'TB2-1 - PE (IM1 接地)',
+          TB2_U2_IN:  'TB2-2 - X (IM1 Y-Δ 線圈尾端)',
+          TB2_V2_IN:  'TB2-2 - Y (IM1 Y-Δ 線圈尾端)',
+          TB2_W2_IN:  'TB2-2 - Z (IM1 Y-Δ 線圈尾端)',
+          TB2_PE2_IN: 'TB2-2 - PE (IM1 接地)'
+        };
+        if (ydMap[tid]) displayLabel = ydMap[tid];
+      }
+      tooltipText.textContent = displayLabel;
+      const w = Math.max(120, displayLabel.length * 10 + 20);
       tooltipBg.setAttribute('width', w);
       tooltipText.setAttribute('x', w / 2);
       const tx = Math.max(10, Math.min(1550 - w, t.x - w / 2));
@@ -1359,13 +1468,12 @@
       if (selectedColorMode !== 'auto') return selectedColorMode;
       const f = TERMINAL_MAP[fromId];
       const t = TERMINAL_MAP[toId];
-      if (f.group === 'ground' || t.group === 'ground') return '#22c55e';
+      if (f?.group === 'ground' || t?.group === 'ground') return '#22c55e';
 
-      const isPanelSide = (id) =>
-        id.startsWith('PL') || id.startsWith('RL2_') || id.startsWith('GL2_') ||
-        id.startsWith('YL_') || id.startsWith('BZ1_') || id.startsWith('PB') ||
-        id.startsWith('COS_') || (id.startsWith('TB_') && id.endsWith('_R'));
-      if (isPanelSide(fromId) || isPanelSide(toId)) return '#facc15';
+      const fromPanel = isPanelSideTerminal(fromId);
+      const toPanel = isPanelSideTerminal(toId);
+      // 面板拉線或跨越器具板與面板側的連線皆以黃色線（#facc15）為主
+      if (fromPanel || toPanel) return '#facc15';
 
       if (fromId.includes('_R') || toId.includes('_R') || fromId.includes('1L1') || toId.includes('1L1') || fromId.includes('2T1') || toId.includes('2T1') || fromId.includes('TH_U') || toId.includes('TH_U') || fromId.includes('TB2_U') || toId.includes('TB2_U')) return '#ef4444';
       if (fromId.includes('_S') || toId.includes('_S') || fromId.includes('3L2') || toId.includes('3L2') || fromId.includes('4T2') || toId.includes('4T2') || fromId.includes('TH_V') || toId.includes('TH_V') || fromId.includes('TB2_V') || toId.includes('TB2_V')) return '#f8fafc';
@@ -1456,8 +1564,10 @@
       if (isMsEnergized) { addEdge('KM_1L1', 'KM_2T1', null); addEdge('KM_3L2', 'KM_4T2', null); addEdge('KM_5L3', 'KM_6T3', null); addEdge('KM_13', 'KM_14', null); addEdge('KM_83', 'KM_84', null); }
       else { addEdge('KM_21', 'KM_22', null); addEdge('KM_71', 'KM_72', null); }
 
-      if (!isTh2Tripped) addEdge('TH2_95', 'TH2_96', null); else addEdge('TH2_97', 'TH2_98', null);
-      addEdge('KM2_2T1', 'TH2_U', null); addEdge('KM2_4T2', 'TH2_V', null); addEdge('KM2_6T3', 'TH2_W', null);
+      if (circuitMode === 'NORMAL') {
+        if (!isTh2Tripped) addEdge('TH2_95', 'TH2_96', null); else addEdge('TH2_97', 'TH2_98', null);
+        addEdge('KM2_2T1', 'TH2_U', null); addEdge('KM2_4T2', 'TH2_V', null); addEdge('KM2_6T3', 'TH2_W', null);
+      }
       if (isMs2Energized) { addEdge('KM2_1L1', 'KM2_2T1', null); addEdge('KM2_3L2', 'KM2_4T2', null); addEdge('KM2_5L3', 'KM2_6T3', null); addEdge('KM2_13', 'KM2_14', null); addEdge('KM2_83', 'KM2_84', null); }
       else { addEdge('KM2_21', 'KM2_22', null); addEdge('KM2_71', 'KM2_72', null); }
 
@@ -1477,11 +1587,12 @@
         addEdge('MK3P_11', 'MK3P_8', null);
       }
 
-      // Timer 瞬時接點
+      // Timer 瞬時接點 (1-3 NO / 1-4 NC)
       if (isTimerEnergized) addEdge('TMR_1', 'TMR_3', null); else addEdge('TMR_1', 'TMR_4', null);
-      // Timer 限時接點（支援 ON Delay / OFF Delay / Y-Δ 獨立 NC / NO 控制）
-      if (isTimerTimedNOClosed) addEdge('TMR_8', 'TMR_6', null);
+
+      // Timer 限時接點 (8-5 NC / 8-6 NO)
       if (isTimerTimedNCClosed) addEdge('TMR_8', 'TMR_5', null);
+      if (isTimerTimedNOClosed) addEdge('TMR_8', 'TMR_6', null);
     }
 
     function buildConnectivityMap() {
@@ -1567,12 +1678,16 @@
       return 'STOP';
     }
 
-    // ==================== Timer 模式與計時控制 ====================
-    function resetTimerToIdle() {
+    function clearTimerHandles() {
       if (timerIntervalHandle) { clearInterval(timerIntervalHandle); timerIntervalHandle = null; }
+      if (timerOffDelayHandle) { clearTimeout(timerOffDelayHandle); timerOffDelayHandle = null; }
       if (timerYDTransitionHandle) { clearTimeout(timerYDTransitionHandle); timerYDTransitionHandle = null; }
+      isYDTransitioning = false;
+    }
+
+    function resetTimerToIdle() {
+      clearTimerHandles();
       isTimerTimedOut = false;
-      isTimerYDInTransition = false;
       isTimerTimedNCClosed = true;
       isTimerTimedNOClosed = false;
       timerRemainingSec = 0;
@@ -1584,59 +1699,66 @@
       }
     }
 
-    function startTimerCountdownOnMode() {
-      if (timerIntervalHandle || isTimerTimedOut || isTimerYDInTransition) return;
+    function startTimerCountdown() {
+      if (timerIntervalHandle || isTimerTimedOut || isYDTransitioning) return;
+      if (timerOffDelayHandle) { clearTimeout(timerOffDelayHandle); timerOffDelayHandle = null; }
+
       timerDelaySec = Math.min(10, Math.max(1, parseInt(timerDelaySec, 10) || 3));
       timerRemainingSec = timerDelaySec;
       timerElapsedSec = 0;
+      isTimerTimedNCClosed = true;
+      isTimerTimedNOClosed = false;
+
       const elapsedEl = document.getElementById('timerElapsedText');
       if (elapsedEl) {
         elapsedEl.textContent = '0.0s';
         elapsedEl.setAttribute('fill', '#fbbf24');
       }
+
       timerIntervalHandle = setInterval(() => {
-        if (!isPowerOn || !isTimerEnergized) {
-          resetTimerToIdle();
-          return;
-        }
+        if (!isPowerOn) { resetTimerToIdle(); return; }
+        if (timerMode === 'ON' && !isTimerEnergized) { resetTimerToIdle(); return; }
+        if (timerMode === 'YD' && !isTimerEnergized) { resetTimerToIdle(); return; }
+
         timerElapsedSec = +(timerElapsedSec + 0.1).toFixed(1);
         timerRemainingSec = +(timerDelaySec - timerElapsedSec).toFixed(1);
+
         if (timerRemainingSec <= 0) {
           clearInterval(timerIntervalHandle);
           timerIntervalHandle = null;
           timerRemainingSec = 0;
           timerElapsedSec = timerDelaySec;
+          isTimerTimedOut = true;
+
           if (elapsedEl) {
             elapsedEl.textContent = `${timerDelaySec.toFixed(1)}s`;
-            elapsedEl.setAttribute('fill', timerMode === 'YD' ? '#38bdf8' : '#4ade80');
+            elapsedEl.setAttribute('fill', '#4ade80');
           }
 
           if (timerMode === 'YD') {
-            // Y-Δ 模式：時間到先斷開 NC (8-5)，經過 0.3 秒後才導通 NO (8-6)
+            // Y-Δ 模式：先斷開 NC (8-5)，0.3 秒後 NO (8-6) 才導通
             isTimerTimedNCClosed = false;
             isTimerTimedNOClosed = false;
-            isTimerYDInTransition = true;
-            addLog('Y-Δ 時間到：NC (8-5) 已斷開，等待 0.3 秒後導通 NO (8-6)...', 'warn');
+            isYDTransitioning = true;
+            addLog('Timer (Y-Δ) 時間到：NC (8-5) 已斷開，0.3 秒後 NO (8-6) 導通...', 'warn');
             runSimulation();
             timerYDTransitionHandle = setTimeout(() => {
               timerYDTransitionHandle = null;
-              if (!isPowerOn || !isTimerEnergized || timerMode !== 'YD') {
+              isYDTransitioning = false;
+              if (!isPowerOn || !isTimerEnergized) {
                 resetTimerToIdle();
+                runSimulation();
                 return;
               }
-              isTimerYDInTransition = false;
-              isTimerTimedOut = true;
               isTimerTimedNOClosed = true;
-              if (elapsedEl) elapsedEl.setAttribute('fill', '#4ade80');
-              addLog('Y-Δ 切換完成：NO (8-6) 已導通！', 'success');
+              addLog('Timer (Y-Δ) 切換完成：NO (8-6) 已導通。', 'success');
               runSimulation();
             }, 300);
           } else {
-            // ON Delay 模式：時間到立即切換 NC 斷開 / NO 閉合
-            isTimerTimedOut = true;
+            // ON Delay / OFF Delay 模式
             isTimerTimedNCClosed = false;
             isTimerTimedNOClosed = true;
-            addLog('Timer (ON Delay) 延時時間到，限時接點 (8-6) 已切換！', 'warn');
+            addLog(`Timer (${timerMode === 'ON' ? 'ON Delay' : 'OFF Delay'}) 延時時間到，限時接點已切換！`, 'warn');
             runSimulation();
           }
         } else {
@@ -1653,49 +1775,46 @@
       }, 100);
     }
 
-    function startOffDelayCountdown() {
-      if (timerIntervalHandle) return;
-      timerDelaySec = Math.min(10, Math.max(1, parseInt(timerDelaySec, 10) || 3));
-      timerRemainingSec = timerDelaySec;
-      timerElapsedSec = 0;
-      const elapsedEl = document.getElementById('timerElapsedText');
-      if (elapsedEl) {
-        elapsedEl.textContent = '0.0s';
-        elapsedEl.setAttribute('fill', '#38bdf8');
+    function handleTimerCoilStateChange(prevEnergized, currEnergized) {
+      if (!isPowerOn) {
+        resetTimerToIdle();
+        return;
       }
-      timerIntervalHandle = setInterval(() => {
-        if (!isPowerOn || isTimerEnergized) {
+
+      if (timerMode === 'ON') {
+        if (currEnergized && !prevEnergized) {
+          startTimerCountdown();
+        } else if (!currEnergized) {
+          resetTimerToIdle();
+        }
+      } else if (timerMode === 'YD') {
+        if (currEnergized && !prevEnergized) {
+          startTimerCountdown();
+        } else if (!currEnergized) {
+          // 線圈斷電：NO、NC 馬上復歸
+          resetTimerToIdle();
+        }
+      } else if (timerMode === 'OFF') {
+        if (currEnergized) {
+          if (timerOffDelayHandle) { clearTimeout(timerOffDelayHandle); timerOffDelayHandle = null; }
           if (timerIntervalHandle) { clearInterval(timerIntervalHandle); timerIntervalHandle = null; }
-          return;
-        }
-        timerElapsedSec = +(timerElapsedSec + 0.1).toFixed(1);
-        timerRemainingSec = +(timerDelaySec - timerElapsedSec).toFixed(1);
-        if (timerRemainingSec <= 0) {
-          clearInterval(timerIntervalHandle);
-          timerIntervalHandle = null;
-          timerRemainingSec = 0;
-          timerElapsedSec = 0;
-          isTimerTimedOut = false;
-          isTimerTimedNCClosed = true;
-          isTimerTimedNOClosed = false;
-          if (elapsedEl) {
-            elapsedEl.textContent = '0.0s';
-            elapsedEl.setAttribute('fill', '#94a3b8');
-          }
-          addLog('Timer (OFF Delay) 延時結束，限時接點已復歸！', 'info');
-          runSimulation();
-        } else {
-          if (elapsedEl) {
-            elapsedEl.textContent = `${timerElapsedSec.toFixed(1)}s`;
-            elapsedEl.setAttribute('fill', '#38bdf8');
-          }
-          const monTmr = document.getElementById('monTimer');
-          if (monTmr) {
-            monTmr.textContent = `斷電延時 (${timerRemainingSec.toFixed(1)}s)`;
-            monTmr.className = 'text-sky-300 font-bold font-mono';
+          isTimerTimedOut = true;
+          isTimerTimedNCClosed = false;
+          isTimerTimedNOClosed = true;
+        } else if (prevEnergized && !currEnergized) {
+          if (!timerOffDelayHandle && isTimerTimedNOClosed) {
+            timerDelaySec = Math.min(10, Math.max(1, parseInt(timerDelaySec, 10) || 3));
+            timerRemainingSec = timerDelaySec;
+            addLog(`Timer (OFF Delay) 線圈斷電，開始 ${timerDelaySec} 秒斷電延時...`, 'warn');
+            timerOffDelayHandle = setTimeout(() => {
+              timerOffDelayHandle = null;
+              resetTimerToIdle();
+              addLog('Timer (OFF Delay) 斷電延時結束，接點已復歸。', 'info');
+              runSimulation();
+            }, timerDelaySec * 1000);
           }
         }
-      }, 100);
+      }
     }
 
     function runSimulation() {
@@ -1706,6 +1825,8 @@
         updateVisuals(false, false, false, false, false, false, 'STOP', 'STOP');
         return;
       }
+
+      const prevTimerEnergized = isTimerEnergized;
 
       for (let step = 0; step < 3; step++) {
         const comp = buildConnectivityMap();
@@ -1733,40 +1854,7 @@
         isMsEnergized = newMs; isMs2Energized = newMs2; isMs3Energized = newMs3; isMk2pEnergized = newMk2p; isMk3pEnergized = newMk3p; isTimerEnergized = newTmr;
       }
 
-      // 依模式驅動 Timer 狀態機
-      if (timerMode === 'OFF') {
-        if (isTimerEnergized) {
-          // 通電時立刻切換並停止倒數
-          if (timerIntervalHandle) { clearInterval(timerIntervalHandle); timerIntervalHandle = null; }
-          if (timerYDTransitionHandle) { clearTimeout(timerYDTransitionHandle); timerYDTransitionHandle = null; }
-          isTimerYDInTransition = false;
-          isTimerTimedNCClosed = false;
-          isTimerTimedNOClosed = true;
-          isTimerTimedOut = true;
-          timerRemainingSec = 0;
-          timerElapsedSec = 0;
-          const elapsedEl = document.getElementById('timerElapsedText');
-          if (elapsedEl) {
-            elapsedEl.textContent = '0.0s';
-            elapsedEl.setAttribute('fill', '#4ade80');
-          }
-        } else {
-          // 斷電時若尚未復歸，則啟動斷電延時倒數
-          if (isTimerTimedNOClosed && !timerIntervalHandle) {
-            startOffDelayCountdown();
-          }
-        }
-      } else {
-        // ON Delay / Y-Δ 模式
-        if (isTimerEnergized) {
-          if (!isTimerTimedOut && !isTimerYDInTransition) {
-            startTimerCountdownOnMode();
-          }
-        } else {
-          // 線圈一斷電，立即清除計時器與 0.3s 切換計時器，NO 與 NC 馬上復歸
-          resetTimerToIdle();
-        }
-      }
+      handleTimerCoilStateChange(prevTimerEnergized, isTimerEnergized);
 
       const comp = buildConnectivityMap();
       const cR = comp.get('TB1_R'), cS = comp.get('TB1_S'), cT = comp.get('TB1_T');
@@ -1774,7 +1862,9 @@
       const isLampOn = (a, b) => !!(phaseOf(comp.get(a)) && phaseOf(comp.get(b)) && phaseOf(comp.get(a)) !== phaseOf(comp.get(b)));
 
       const motorState1 = evaluateMotorState(phaseOf(comp.get('TB2_U_IN')), phaseOf(comp.get('TB2_V_IN')), phaseOf(comp.get('TB2_W_IN')), isMsEnergized);
-      const motorState2 = evaluateMotorState(phaseOf(comp.get('TB2_U2_IN')), phaseOf(comp.get('TB2_V2_IN')), phaseOf(comp.get('TB2_W2_IN')), isMs2Energized);
+      const motorState2 = circuitMode === 'YD'
+        ? 'STOP'
+        : evaluateMotorState(phaseOf(comp.get('TB2_U2_IN')), phaseOf(comp.get('TB2_V2_IN')), phaseOf(comp.get('TB2_W2_IN')), isMs2Energized);
 
       updateVisuals(
         isLampOn('PL1_1', 'PL1_2'), isLampOn('PL2_1', 'PL2_2'),
@@ -1835,6 +1925,64 @@
       }
     }
 
+    function applyCircuitModeVisuals() {
+      const isYD = circuitMode === 'YD';
+      const th2Group = document.getElementById('th2CompGroup');
+      const th2FaultSection = document.getElementById('th2FaultSection');
+      const btnNormal = document.getElementById('btnModeNormal');
+      const btnYD = document.getElementById('btnModeYD');
+      const desc = document.getElementById('circuitModeDesc');
+
+      if (th2Group) th2Group.setAttribute('display', isYD ? 'none' : 'inline');
+      if (th2FaultSection) th2FaultSection.classList.toggle('hidden', isYD);
+
+      ['TH2_95', 'TH2_96', 'TH2_97', 'TH2_98', 'TH2_U', 'TH2_V', 'TH2_W'].forEach(tid => {
+        const g = document.querySelector(`.terminal-group[data-id="${tid}"]`);
+        if (g) g.setAttribute('display', isYD ? 'none' : 'inline');
+      });
+
+      document.getElementById('tb21Title').textContent = isYD ? 'TB2-1 (IM1 Y-Δ 相位側)' : 'TB2-1 (馬達 1 端子台)';
+      document.getElementById('tb21LblU').textContent = isYD ? 'U' : 'U1';
+      document.getElementById('tb21LblV').textContent = isYD ? 'V' : 'V1';
+      document.getElementById('tb21LblW').textContent = isYD ? 'W' : 'W1';
+
+      document.getElementById('tb22Title').textContent = isYD ? 'TB2-2 (IM1 Y-Δ 線圈尾端)' : 'TB2-2 (馬達 2 端子台)';
+      document.getElementById('tb22LblU').textContent = isYD ? 'X' : 'U2';
+      document.getElementById('tb22LblV').textContent = isYD ? 'Y' : 'V2';
+      document.getElementById('tb22LblW').textContent = isYD ? 'Z' : 'W2';
+
+      document.getElementById('motor1Title').textContent = isYD ? '3Φ 三相感應馬達 1 (IM1 Y-Δ)' : '3Φ 三相感應馬達 1 (IM1)';
+
+      if (btnNormal && btnYD) {
+        btnNormal.className = !isYD
+          ? 'py-1.5 rounded font-bold bg-indigo-600 text-white ring-2 ring-indigo-300 transition'
+          : 'py-1.5 rounded font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition';
+        btnYD.className = isYD
+          ? 'py-1.5 rounded font-bold bg-indigo-600 text-white ring-2 ring-indigo-300 transition'
+          : 'py-1.5 rounded font-bold bg-slate-700 hover:bg-slate-600 text-slate-200 transition';
+      }
+      if (desc) {
+        desc.textContent = isYD
+          ? 'Y-Δ 啟動配置：隱藏 TH-RY2；TB2-1 為 U/V/W、TB2-2 為 X/Y/Z。'
+          : '標準雙馬達配置（TH-RY1、TH-RY2 皆顯示）。';
+      }
+    }
+
+    function setCircuitMode(nextMode) {
+      if (circuitMode === nextMode) return;
+      circuitMode = nextMode;
+      if (circuitMode === 'YD') {
+        isTh2Tripped = false;
+        timerMode = 'YD';
+        const modeSelect = document.getElementById('timerModeSelect');
+        if (modeSelect) modeSelect.value = 'YD';
+        resetTimerToIdle();
+      }
+      applyCircuitModeVisuals();
+      addLog(`已切換至${circuitMode === 'YD' ? 'Y-Δ 模式' : '一般模式'}。`, 'warn');
+      runSimulation();
+    }
+
     function updateVisuals(pl1On, pl2On, rl2On, gl2On, ylOn, bz1On, motorState1, motorState2) {
       const nfbHandle = document.getElementById('nfbHandle');
       const nfbText = document.getElementById('nfbStatusText');
@@ -1864,7 +2012,7 @@
       document.getElementById('km3StatusText').textContent = isMs3Energized ? '激磁' : '釋放';
       document.getElementById('mk2pLed').setAttribute('fill', isMk2pEnergized ? '#22c55e' : '#334155');
       document.getElementById('mk3pLed').setAttribute('fill', isMk3pEnergized ? '#22c55e' : '#334155');
-      document.getElementById('timerLed').setAttribute('fill', isTimerTimedNOClosed ? '#22c55e' : (isTimerEnergized || isTimerYDInTransition ? '#facc15' : '#334155'));
+      document.getElementById('timerLed').setAttribute('fill', isTimerTimedNOClosed ? '#22c55e' : (isYDTransitioning ? '#fb923c' : (isTimerEnergized ? '#facc15' : '#334155')));
 
       document.getElementById('thTripLamp').setAttribute('fill', isTh1Tripped ? '#ef4444' : '#22c55e');
       document.getElementById('th2TripLamp').setAttribute('fill', isTh2Tripped ? '#ef4444' : '#22c55e');
@@ -1909,48 +2057,17 @@
       document.getElementById('monMK3P').textContent = isMk3pEnergized ? '激磁切換' : '釋放';
       document.getElementById('monMK3P').className = isMk3pEnergized ? 'text-emerald-400 font-bold' : 'text-slate-400 font-bold';
 
-      const modeLabelMap = { ON: 'ON Delay', OFF: 'OFF Delay', YD: 'Y-Δ' };
       const monTimerMode = document.getElementById('monTimerMode');
-      if (monTimerMode) monTimerMode.textContent = modeLabelMap[timerMode] || 'ON Delay';
+      if (monTimerMode) {
+        monTimerMode.textContent = timerMode === 'ON' ? 'ON Delay' : (timerMode === 'OFF' ? 'OFF Delay' : 'Y-Δ');
+      }
 
       const monTimer = document.getElementById('monTimer');
-      if (timerMode === 'YD') {
-        if (isTimerYDInTransition) {
-          monTimer.textContent = 'Y-Δ 切換中 (0.3s)';
-          monTimer.className = 'text-sky-300 font-bold';
-        } else if (isTimerTimedNOClosed) {
-          monTimer.textContent = 'Y-Δ 時間到 (NO導通)';
-          monTimer.className = 'text-emerald-400 font-bold';
-        } else if (isTimerEnergized) {
-          monTimer.textContent = `計時中 (${timerRemainingSec.toFixed(1)}s)`;
-          monTimer.className = 'text-amber-300 font-bold font-mono';
-        } else {
-          monTimer.textContent = '停止';
-          monTimer.className = 'text-slate-400 font-bold';
-        }
-      } else if (timerMode === 'OFF') {
-        if (isTimerEnergized) {
-          monTimer.textContent = '激磁 (NO導通)';
-          monTimer.className = 'text-emerald-400 font-bold';
-        } else if (isTimerTimedNOClosed) {
-          monTimer.textContent = `斷電延時 (${timerRemainingSec.toFixed(1)}s)`;
-          monTimer.className = 'text-sky-300 font-bold font-mono';
-        } else {
-          monTimer.textContent = '停止';
-          monTimer.className = 'text-slate-400 font-bold';
-        }
-      } else {
-        if (isTimerTimedOut) {
-          monTimer.textContent = '時間到 (ON)';
-          monTimer.className = 'text-emerald-400 font-bold';
-        } else if (isTimerEnergized) {
-          monTimer.textContent = `計時中 (${timerRemainingSec.toFixed(1)}s)`;
-          monTimer.className = 'text-amber-300 font-bold font-mono';
-        } else {
-          monTimer.textContent = '停止';
-          monTimer.className = 'text-slate-400 font-bold';
-        }
-      }
+      if (isYDTransitioning) { monTimer.textContent = 'Y-Δ 切換中 (0.3s)'; monTimer.className = 'text-orange-400 font-bold'; }
+      else if (isTimerTimedNOClosed) { monTimer.textContent = '時間到 (NO導通)'; monTimer.className = 'text-emerald-400 font-bold'; }
+      else if (timerOffDelayHandle) { monTimer.textContent = `斷電延時中 (${timerDelaySec}s)`; monTimer.className = 'text-amber-300 font-bold font-mono'; }
+      else if (isTimerEnergized) { monTimer.textContent = `計時中 (${timerRemainingSec.toFixed(1)}s)`; monTimer.className = 'text-amber-300 font-bold font-mono'; }
+      else { monTimer.textContent = '停止'; monTimer.className = 'text-slate-400 font-bold'; }
 
       document.getElementById('monPL1').textContent = `${pl1On ? '紅亮' : '熄滅'} / ${pl2On ? '綠亮' : '熄滅'}`;
       document.getElementById('monPL2').textContent = `${rl2On ? '紅亮' : '熄滅'} / ${gl2On ? '綠亮' : '熄滅'}`;
@@ -1967,6 +2084,9 @@
 
     // ==================== 7. 事件綁定 ====================
     function bindEvents() {
+      document.getElementById('btnModeNormal').addEventListener('click', () => setCircuitMode('NORMAL'));
+      document.getElementById('btnModeYD').addEventListener('click', () => setCircuitMode('YD'));
+
       document.getElementById('btnPowerToggle').addEventListener('click', () => {
         isPowerOn = !isPowerOn;
         cancelSelection();
@@ -2025,19 +2145,15 @@
       document.getElementById('btnTripTH2').addEventListener('click', () => { isTh2Tripped = true; addLog('手動模擬 TH-RY2 過載跳脫！', 'error'); runSimulation(); });
       document.getElementById('btnResetTH2').addEventListener('click', () => { isTh2Tripped = false; addLog('TH-RY2 已復歸正常。', 'success'); runSimulation(); });
 
-      // Timer 模式下拉式選單
-      const timerModeSelect = document.getElementById('timerModeSelect');
-      if (timerModeSelect) {
-        timerModeSelect.addEventListener('click', (e) => e.stopPropagation());
-        timerModeSelect.addEventListener('change', (e) => {
-          e.stopPropagation();
-          const modeLabelMap = { ON: 'ON Delay', OFF: 'OFF Delay', YD: 'Y-Δ' };
-          timerMode = e.target.value;
-          resetTimerToIdle();
-          addLog(`Timer 模式已切換為 ${modeLabelMap[timerMode] || timerMode}`, 'warn');
-          runSimulation();
-        });
-      }
+      // Timer 模式下拉選單
+      const modeSelect = document.getElementById('timerModeSelect');
+      modeSelect.addEventListener('change', (e) => {
+        timerMode = e.target.value;
+        resetTimerToIdle();
+        addLog(`Timer 模式已切換為 ${timerMode === 'ON' ? 'ON Delay' : (timerMode === 'OFF' ? 'OFF Delay' : 'Y-Δ')}`);
+        runSimulation();
+      });
+      modeSelect.addEventListener('click', (e) => e.stopPropagation());
 
       // Timer 雙向同步設定 (1S ~ 10S)
       const syncTimerDelay = (rawVal) => {
@@ -2094,6 +2210,7 @@
       initDoorTerminalLabels();
       initTerminals();
       bindEvents();
+      applyCircuitModeVisuals();
       renderWires();
     });
   </script>
